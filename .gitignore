@@ -9,3 +9,5 @@ runtime/
 *.key
 contracts/artifacts/
 playwright-report/
+graphify-out/
+.~lock.*#
