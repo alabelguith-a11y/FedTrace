@@ -1,0 +1,74 @@
+[
+  {
+    "mode": "federation_only",
+    "dimensions": 6,
+    "n": 3,
+    "mean_seconds": 14.801493905989142,
+    "std_seconds": 0.5128587030180327,
+    "transactions_per_round": 0,
+    "mean_anchoring_seconds": 1.5956611605361104e-06,
+    "mean_payload_bytes": 0,
+    "mean_storage_growth_bytes": 0,
+    "mean_gas_used": null
+  },
+  {
+    "mode": "global_only",
+    "dimensions": 6,
+    "n": 3,
+    "mean_seconds": 14.857508514993242,
+    "std_seconds": 0.5538501045880454,
+    "transactions_per_round": 1,
+    "mean_anchoring_seconds": 0.07879467599559575,
+    "mean_payload_bytes": 726,
+    "mean_storage_growth_bytes": 0,
+    "mean_gas_used": null
+  },
+  {
+    "mode": "full_certification",
+    "dimensions": 6,
+    "n": 3,
+    "mean_seconds": 14.90747743966252,
+    "std_seconds": 0.5502726665502614,
+    "transactions_per_round": 4,
+    "mean_anchoring_seconds": 0.13069908999508092,
+    "mean_payload_bytes": 3673.3333333333335,
+    "mean_storage_growth_bytes": 8192,
+    "mean_gas_used": null
+  },
+  {
+    "mode": "federation_only",
+    "dimensions": 600,
+    "n": 3,
+    "mean_seconds": 14.11224454898911,
+    "std_seconds": 0.502492308978622,
+    "transactions_per_round": 0,
+    "mean_anchoring_seconds": 2.0876662650456033e-06,
+    "mean_payload_bytes": 0,
+    "mean_storage_growth_bytes": 0,
+    "mean_gas_used": null
+  },
+  {
+    "mode": "global_only",
+    "dimensions": 600,
+    "n": 3,
+    "mean_seconds": 14.245791487327855,
+    "std_seconds": 0.4936893472889749,
+    "transactions_per_round": 1,
+    "mean_anchoring_seconds": 0.1379924549983116,
+    "mean_payload_bytes": 734,
+    "mean_storage_growth_bytes": 0,
+    "mean_gas_used": null
+  },
+  {
+    "mode": "full_certification",
+    "dimensions": 600,
+    "n": 3,
+    "mean_seconds": 14.300217294658069,
+    "std_seconds": 0.5838536521040247,
+    "transactions_per_round": 4,
+    "mean_anchoring_seconds": 0.1993526913332365,
+    "mean_payload_bytes": 3688.6666666666665,
+    "mean_storage_growth_bytes": 8192,
+    "mean_gas_used": null
+  }
+]

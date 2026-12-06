@@ -1,0 +1,101 @@
+{
+  "adapter": "evm-dev-chain",
+  "chain_id": 1337,
+  "contract": "0x7a09F83965Dc1726c256CBfe1073f10Fb26c0058",
+  "record_count": 10,
+  "verified_decision": "bccae8b04cf94a87bb23058104503c75",
+  "complete_model_history": 3,
+  "contract_verify_decision": true,
+  "receipts": [
+    {
+      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r0:model",
+      "kind": "model",
+      "id": "4a0aaf24dde40b2a4c5eafaea2b73cd8daa447c8997b9663939ede7a43a263ca",
+      "block": 4,
+      "confirmed": true,
+      "adapter": "evm-dev-chain",
+      "gas_used": 695569
+    },
+    {
+      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r1:clinic-1",
+      "kind": "contribution",
+      "id": "2ac6cd053a3e3370d048c7d614669ee2a11d323b868be11139a6fefc223bd4fb",
+      "block": 6,
+      "confirmed": true,
+      "adapter": "evm-dev-chain",
+      "gas_used": 864787
+    },
+    {
+      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r1:clinic-2",
+      "kind": "contribution",
+      "id": "5257f74405d93f31f8b12e37713a2c0510b78ab144fdeafd17468d8df3e0a4b4",
+      "block": 8,
+      "confirmed": true,
+      "adapter": "evm-dev-chain",
+      "gas_used": 887360
+    },
+    {
+      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r1:clinic-3",
+      "kind": "contribution",
+      "id": "ef707865e1c9b712cbb1ad09ba593f24c9e37726bd8d7a560926c72a20d1833b",
+      "block": 10,
+      "confirmed": true,
+      "adapter": "evm-dev-chain",
+      "gas_used": 864751
+    },
+    {
+      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r1:model",
+      "kind": "model",
+      "id": "2b98a9f7776d69b3aae158ebcc9d10ffdbea3740b842cbc47bf5d408d903c45f",
+      "block": 11,
+      "confirmed": true,
+      "adapter": "evm-dev-chain",
+      "gas_used": 1058837
+    },
+    {
+      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r2:clinic-1",
+      "kind": "contribution",
+      "id": "4e3bedd6de66ea7b98ceba3916edbc71e8760a4f576b6002412fd190f88ae529",
+      "block": 12,
+      "confirmed": true,
+      "adapter": "evm-dev-chain",
+      "gas_used": 847711
+    },
+    {
+      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r2:clinic-2",
+      "kind": "contribution",
+      "id": "f81c16ebe3037f607f8113562c3d9bbf10087fb3625ac812a1cb57f19519223f",
+      "block": 13,
+      "confirmed": true,
+      "adapter": "evm-dev-chain",
+      "gas_used": 870236
+    },
+    {
+      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r2:clinic-3",
+      "kind": "contribution",
+      "id": "b8988f2adc2dfd9e8d310329108f8f0d0ab8605ca738299f13c7a1827e17e5e0",
+      "block": 14,
+      "confirmed": true,
+      "adapter": "evm-dev-chain",
+      "gas_used": 847651
+    },
+    {
+      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r2:model",
+      "kind": "model",
+      "id": "e83de1f036ca241d806d62ced26adf37314f1dfa90eb16f170d12bcfeaeb5869",
+      "block": 15,
+      "confirmed": true,
+      "adapter": "evm-dev-chain",
+      "gas_used": 1058835
+    },
+    {
+      "record": "bccae8b04cf94a87bb23058104503c75",
+      "kind": "decision",
+      "id": "18f3ee3ec0086a4428fd489d16223a105d522d086559e07160dffed991c99e66",
+      "block": 16,
+      "confirmed": true,
+      "adapter": "evm-dev-chain",
+      "gas_used": 818989
+    }
+  ]
+}

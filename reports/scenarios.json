@@ -1,0 +1,701 @@
+{
+  "A": {
+    "decision": "ed61168c7053402fbac2ccaf97e65016",
+    "verified": true,
+    "provenance": {
+      "record": {
+        "author": "0x6CDf914494647E9B1D679732ca676E53269411B4",
+        "body": {
+          "actor": "clinic-1",
+          "case": "ea69937a23fc43a69937119cbe7901ce",
+          "experiment": "scenariobaa373fb663548e58955515dfba23203",
+          "explanation_hash": "ed53dadb9467c34db6a1a3d70e90feeabcd9743b5d6efe17a0e9ad9bc14fa4be",
+          "hash": "ca0a3969c661c875eaa248cc577475c9dd382264ba5836ce2647f5461751308d",
+          "id": "ed61168c7053402fbac2ccaf97e65016",
+          "key": "case:ea69937a23fc43a69937119cbe7901ce",
+          "kind": "decision",
+          "model": "scenariobaa373fb663548e58955515dfba23203:r2:model",
+          "probability": 0.5606172476528669,
+          "round": 2,
+          "schema": 1,
+          "timestamp": "2026-12-06T10:19:42.950454+00:00",
+          "validation": "educational_simulation"
+        },
+        "signature": "e97fb58c080c8e8acbdbfa392246106d86a2050e62d9112d105f1b6e7a137499718ad544a5fc8418f66e45a89f121d3db9523db73d3b05f2b97ae8df1cf680141b",
+        "receipt": {
+          "id": "e9c1b41a7c34c1d6316f2436a4efaf4a3f7074de6c65f5ae5d9f295d76f6c2fc",
+          "sequence": 10,
+          "confirmed": true,
+          "adapter": "local-simulator"
+        }
+      },
+      "children": [
+        {
+          "record": {
+            "author": "0xD46941Aa4041cCbF44D0D8afD69c375F4571766a",
+            "body": {
+              "accepted": [
+                "scenariobaa373fb663548e58955515dfba23203:r2:clinic-1",
+                "scenariobaa373fb663548e58955515dfba23203:r2:clinic-2"
+              ],
+              "actor": "server",
+              "configuration": {
+                "threshold": 3.0,
+                "weighting": "declared_training_samples"
+              },
+              "experiment": "scenariobaa373fb663548e58955515dfba23203",
+              "hash": "ca0a3969c661c875eaa248cc577475c9dd382264ba5836ce2647f5461751308d",
+              "id": "scenariobaa373fb663548e58955515dfba23203:r2:model",
+              "key": "scenariobaa373fb663548e58955515dfba23203:model",
+              "kind": "model",
+              "metrics": {
+                "test": {
+                  "accuracy": 0.8625,
+                  "log_loss": 0.5875099301338196
+                },
+                "validation": {
+                  "accuracy": 0.8958333333333334,
+                  "log_loss": 0.5858260989189148
+                }
+              },
+              "parent": "scenariobaa373fb663548e58955515dfba23203:r1:model",
+              "rejected": {
+                "scenariobaa373fb663548e58955515dfba23203:r2:clinic-3": "distance 4.413961 > seuil 0.269464"
+              },
+              "round": 2,
+              "schema": 1,
+              "strategy": "robust",
+              "timestamp": "2026-12-06T10:19:42.814585+00:00"
+            },
+            "signature": "f00ae350c91d1021f7eed64f5b62186ed22dce25c4e460cfdb8b02ad4affc45641b5244c7490a1e8731a9f45dd372bf559478b6e72b2f76124b3825df51e2c841b",
+            "receipt": {
+              "id": "b11acfafcea9ff744ea09e43894459bb9113cc8b90c027ee2181a7c5efe18716",
+              "sequence": 9,
+              "confirmed": true,
+              "adapter": "local-simulator"
+            }
+          },
+          "children": [
+            {
+              "record": {
+                "author": "0xD46941Aa4041cCbF44D0D8afD69c375F4571766a",
+                "body": {
+                  "accepted": [
+                    "scenariobaa373fb663548e58955515dfba23203:r1:clinic-1",
+                    "scenariobaa373fb663548e58955515dfba23203:r1:clinic-2"
+                  ],
+                  "actor": "server",
+                  "configuration": {
+                    "threshold": 3.0,
+                    "weighting": "declared_training_samples"
+                  },
+                  "experiment": "scenariobaa373fb663548e58955515dfba23203",
+                  "hash": "45b8547c891d38e8cf1321143ef81486581e6ab6db822dac6c4acd24ea8afd16",
+                  "id": "scenariobaa373fb663548e58955515dfba23203:r1:model",
+                  "key": "scenariobaa373fb663548e58955515dfba23203:model",
+                  "kind": "model",
+                  "metrics": {
+                    "test": {
+                      "accuracy": 0.8625,
+                      "log_loss": 0.6337592005729675
+                    },
+                    "validation": {
+                      "accuracy": 0.8958333333333334,
+                      "log_loss": 0.6329248547554016
+                    }
+                  },
+                  "parent": "scenariobaa373fb663548e58955515dfba23203:r0:model",
+                  "rejected": {
+                    "scenariobaa373fb663548e58955515dfba23203:r1:clinic-3": "distance 4.879458 > seuil 0.291013"
+                  },
+                  "round": 1,
+                  "schema": 1,
+                  "strategy": "robust",
+                  "timestamp": "2026-12-06T10:19:28.340767+00:00"
+                },
+                "signature": "6ce4d0d04d68a2706f57d8ce04da45a3b87a25336a94e34222a8b0650105b5d62c26e5888b995c7cdacf2e687ad9170e38363e0ab37e25cc4b991a6cf0dbb4bc1b",
+                "receipt": {
+                  "id": "40770e9a314dd4f86aec09b7219937c3101055514b8a05333ad173fe1c93a095",
+                  "sequence": 5,
+                  "confirmed": true,
+                  "adapter": "local-simulator"
+                }
+              },
+              "children": [
+                {
+                  "record": {
+                    "author": "0xD46941Aa4041cCbF44D0D8afD69c375F4571766a",
+                    "body": {
+                      "accepted": [],
+                      "actor": "server",
+                      "configuration": {},
+                      "experiment": "scenariobaa373fb663548e58955515dfba23203",
+                      "hash": "53c3712e0420a9459e44226e1d4a828311c565dc444fdc78342a5e281dbb6444",
+                      "id": "scenariobaa373fb663548e58955515dfba23203:r0:model",
+                      "key": "scenariobaa373fb663548e58955515dfba23203:model",
+                      "kind": "model",
+                      "metrics": {},
+                      "parent": null,
+                      "rejected": {},
+                      "round": 0,
+                      "schema": 1,
+                      "strategy": "initial",
+                      "timestamp": "2026-12-06T10:19:13.997698+00:00"
+                    },
+                    "signature": "5f29c021cb04c81c3146854a1348e4f00ef6bf545a56eae14524d1a89d4339b965cbfe718b73bbbf8be74d35d3b5dbe7bc833e47b00b26ac524b25f41c1723a81c",
+                    "receipt": {
+                      "id": "1ec02b4828439d09f36070035c0e166f5b0aee41ed2d0eecec61c8386f0731a9",
+                      "sequence": 1,
+                      "confirmed": true,
+                      "adapter": "local-simulator"
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "record": {
+                    "author": "0x6CDf914494647E9B1D679732ca676E53269411B4",
+                    "body": {
+                      "actor": "clinic-1",
+                      "experiment": "scenariobaa373fb663548e58955515dfba23203",
+                      "hash": "b6cf241328d0c42bb7bd12ecd9329bbce7dd788af8423f4c351b631b2eddc176",
+                      "id": "scenariobaa373fb663548e58955515dfba23203:r1:clinic-1",
+                      "key": "scenariobaa373fb663548e58955515dfba23203:clinic-1",
+                      "kind": "contribution",
+                      "metrics": {
+                        "test_accuracy": 0.9,
+                        "validation_accuracy": 0.6842105263157895
+                      },
+                      "parent": "scenariobaa373fb663548e58955515dfba23203:r0:model",
+                      "privacy": {
+                        "differential_privacy": false,
+                        "secure_aggregation": false
+                      },
+                      "round": 1,
+                      "samples": 57,
+                      "schema": 1,
+                      "timestamp": "2026-12-06T10:19:26.083936+00:00",
+                      "training": {
+                        "cohort_partition": "1/3",
+                        "cohort_seed": 42,
+                        "dimensions": 6,
+                        "epochs": 3,
+                        "lr": 0.15,
+                        "non_iid": true,
+                        "partition": "60/20/20",
+                        "seed": 43
+                      }
+                    },
+                    "signature": "42c15f63a9c879870585fc3d9985683eb7669107f3383f43e0958f7af7b7ae2b37f52cc9a2540c89b788fe7697cc65373dff8fb96ae90c6d0997c747cd22cee11c",
+                    "receipt": {
+                      "id": "9c5b732c06fc8341156865ae4cb73a4ec21c4d5c2de98ebe0384e8a469171fb1",
+                      "sequence": 2,
+                      "confirmed": true,
+                      "adapter": "local-simulator"
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "record": {
+                    "author": "0x3881B13E9Ec30F1c8840EA206Db0D872FE3B6336",
+                    "body": {
+                      "actor": "clinic-2",
+                      "experiment": "scenariobaa373fb663548e58955515dfba23203",
+                      "hash": "4fa7c0563b55aa68d9f03cb2261a5ea1f156fa50ee899f141de2b36e329f62f5",
+                      "id": "scenariobaa373fb663548e58955515dfba23203:r1:clinic-2",
+                      "key": "scenariobaa373fb663548e58955515dfba23203:clinic-2",
+                      "kind": "contribution",
+                      "metrics": {
+                        "test_accuracy": 0.6153846153846154,
+                        "validation_accuracy": 0.8846153846153846
+                      },
+                      "parent": "scenariobaa373fb663548e58955515dfba23203:r0:model",
+                      "privacy": {
+                        "differential_privacy": false,
+                        "secure_aggregation": false
+                      },
+                      "round": 1,
+                      "samples": 76,
+                      "schema": 1,
+                      "timestamp": "2026-12-06T10:19:25.974787+00:00",
+                      "training": {
+                        "cohort_partition": "2/3",
+                        "cohort_seed": 42,
+                        "dimensions": 6,
+                        "epochs": 3,
+                        "lr": 0.15,
+                        "non_iid": true,
+                        "partition": "60/20/20",
+                        "seed": 1043
+                      }
+                    },
+                    "signature": "2816d15dacc7d4305dcd673cfafc172b1b40ee87a01be5b644efcdf7bb31d0cf1fdb12323c23c04f9ac57e24e9c3442390e03bdd0fe64bafeb0b50dfb85f59ee1c",
+                    "receipt": {
+                      "id": "f6f763a02a8b7eb4a70e46254debd3e4134251b92d36993e8773537669d06855",
+                      "sequence": 3,
+                      "confirmed": true,
+                      "adapter": "local-simulator"
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "record": {
+                    "author": "0xef1eCfCF35D5D4856E1671BA63611A08DD646362",
+                    "body": {
+                      "actor": "clinic-3",
+                      "experiment": "scenariobaa373fb663548e58955515dfba23203",
+                      "hash": "99b0ec6401a65287e22466c362d118dbf699536ef521b7f1b7d2eedf48368083",
+                      "id": "scenariobaa373fb663548e58955515dfba23203:r1:clinic-3",
+                      "key": "scenariobaa373fb663548e58955515dfba23203:clinic-3",
+                      "kind": "contribution",
+                      "metrics": {
+                        "test_accuracy": 0.84375,
+                        "validation_accuracy": 0.9375
+                      },
+                      "parent": "scenariobaa373fb663548e58955515dfba23203:r0:model",
+                      "privacy": {
+                        "differential_privacy": false,
+                        "secure_aggregation": false
+                      },
+                      "round": 1,
+                      "samples": 96,
+                      "schema": 1,
+                      "timestamp": "2026-12-06T10:19:26.063210+00:00",
+                      "training": {
+                        "cohort_partition": "3/3",
+                        "cohort_seed": 42,
+                        "dimensions": 6,
+                        "epochs": 3,
+                        "lr": 0.15,
+                        "non_iid": true,
+                        "partition": "60/20/20",
+                        "seed": 2043
+                      }
+                    },
+                    "signature": "c4487e665cda9c3e2b127b1e05a1dd808ea05fba89efbe49c4349773db805c7c181e2da5bd13b10e79fe4a746a402b380a65285fe53777c7b7aefeafff3330d71c",
+                    "receipt": {
+                      "id": "14c8a4ffde1e193666c7cd55a01f1946bf083d7aa3ff5c09daeadc83ad91d372",
+                      "sequence": 4,
+                      "confirmed": true,
+                      "adapter": "local-simulator"
+                    }
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "record": {
+                "author": "0x6CDf914494647E9B1D679732ca676E53269411B4",
+                "body": {
+                  "actor": "clinic-1",
+                  "experiment": "scenariobaa373fb663548e58955515dfba23203",
+                  "hash": "6ac3741a4757c72d002ca6155af3af1db494f0db48cc26ff736c8599cb438c2e",
+                  "id": "scenariobaa373fb663548e58955515dfba23203:r2:clinic-1",
+                  "key": "scenariobaa373fb663548e58955515dfba23203:clinic-1",
+                  "kind": "contribution",
+                  "metrics": {
+                    "test_accuracy": 0.9,
+                    "validation_accuracy": 0.7368421052631579
+                  },
+                  "parent": "scenariobaa373fb663548e58955515dfba23203:r1:model",
+                  "privacy": {
+                    "differential_privacy": false,
+                    "secure_aggregation": false
+                  },
+                  "round": 2,
+                  "samples": 57,
+                  "schema": 1,
+                  "timestamp": "2026-12-06T10:19:40.715988+00:00",
+                  "training": {
+                    "cohort_partition": "1/3",
+                    "cohort_seed": 42,
+                    "dimensions": 6,
+                    "epochs": 3,
+                    "lr": 0.15,
+                    "non_iid": true,
+                    "partition": "60/20/20",
+                    "seed": 44
+                  }
+                },
+                "signature": "322d2d5e18dc71ac74af1f64331818b5eb3332c62f268ad4a64bc30cb3e0b1684345b94c03f38e0cf6272cdadb84215c2e4f2b3d76bad136f8deaf1ec2b811e01c",
+                "receipt": {
+                  "id": "598f171e5c76c27172b5011033552dfb6ab5617a9b433ef10b485f7cf58eef9e",
+                  "sequence": 6,
+                  "confirmed": true,
+                  "adapter": "local-simulator"
+                }
+              },
+              "children": []
+            },
+            {
+              "record": {
+                "author": "0x3881B13E9Ec30F1c8840EA206Db0D872FE3B6336",
+                "body": {
+                  "actor": "clinic-2",
+                  "experiment": "scenariobaa373fb663548e58955515dfba23203",
+                  "hash": "ae7ebcd789b93150c26b7ef73a347bb3b5f3dd6671973fe88d08b884a00ec478",
+                  "id": "scenariobaa373fb663548e58955515dfba23203:r2:clinic-2",
+                  "key": "scenariobaa373fb663548e58955515dfba23203:clinic-2",
+                  "kind": "contribution",
+                  "metrics": {
+                    "test_accuracy": 0.8076923076923077,
+                    "validation_accuracy": 0.8461538461538461
+                  },
+                  "parent": "scenariobaa373fb663548e58955515dfba23203:r1:model",
+                  "privacy": {
+                    "differential_privacy": false,
+                    "secure_aggregation": false
+                  },
+                  "round": 2,
+                  "samples": 76,
+                  "schema": 1,
+                  "timestamp": "2026-12-06T10:19:40.619360+00:00",
+                  "training": {
+                    "cohort_partition": "2/3",
+                    "cohort_seed": 42,
+                    "dimensions": 6,
+                    "epochs": 3,
+                    "lr": 0.15,
+                    "non_iid": true,
+                    "partition": "60/20/20",
+                    "seed": 1044
+                  }
+                },
+                "signature": "e596151154936e1182a31296a1c52aadd3d2393c688af7715318681dd3c2b2804a50379a29d67f5c64d7b5bfd71864b1d41f48fad172542111920f5ea29349e61b",
+                "receipt": {
+                  "id": "e3a4b8a688d69ed5fb1c629c39864fa8a74073af8e375d2e7ac0a042dd5627a3",
+                  "sequence": 7,
+                  "confirmed": true,
+                  "adapter": "local-simulator"
+                }
+              },
+              "children": []
+            },
+            {
+              "record": {
+                "author": "0xef1eCfCF35D5D4856E1671BA63611A08DD646362",
+                "body": {
+                  "actor": "clinic-3",
+                  "experiment": "scenariobaa373fb663548e58955515dfba23203",
+                  "hash": "eb6512e72346a0d73c79f23b808e974dbdae94b525c5e3ba7b0f114fa13a5e3c",
+                  "id": "scenariobaa373fb663548e58955515dfba23203:r2:clinic-3",
+                  "key": "scenariobaa373fb663548e58955515dfba23203:clinic-3",
+                  "kind": "contribution",
+                  "metrics": {
+                    "test_accuracy": 0.84375,
+                    "validation_accuracy": 0.9375
+                  },
+                  "parent": "scenariobaa373fb663548e58955515dfba23203:r1:model",
+                  "privacy": {
+                    "differential_privacy": false,
+                    "secure_aggregation": false
+                  },
+                  "round": 2,
+                  "samples": 96,
+                  "schema": 1,
+                  "timestamp": "2026-12-06T10:19:40.604764+00:00",
+                  "training": {
+                    "cohort_partition": "3/3",
+                    "cohort_seed": 42,
+                    "dimensions": 6,
+                    "epochs": 3,
+                    "lr": 0.15,
+                    "non_iid": true,
+                    "partition": "60/20/20",
+                    "seed": 2044
+                  }
+                },
+                "signature": "9937629f954fb68088e55784a7b986533df19265e5b5df9dc585f65728df621f613427f80f68eb1bb7f8c0003f3677a9d9ead27ecda2dd13cc41b29920344b061b",
+                "receipt": {
+                  "id": "92a21fa2c064a17020f6cfc43dd70e5116049a64015333167e05cfce6919aa32",
+                  "sequence": 8,
+                  "confirmed": true,
+                  "adapter": "local-simulator"
+                }
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "B": {
+    "state": "tampered",
+    "valid": false,
+    "actual_hash": "1f0cc26177d92d9795c418b13ae3b61915d104d02c0cab06073c96e0160569ee",
+    "anchored_hash": "28364ae8630e745dd6fa2f5b0b693410d999c8acd76430cf91f316e7ee777d2c"
+  },
+  "C": {
+    "refused": true,
+    "reason": "uncertified_model"
+  },
+  "D": {
+    "same_update_hashes": [
+      "b6cf241328d0c42bb7bd12ecd9329bbce7dd788af8423f4c351b631b2eddc176",
+      "4fa7c0563b55aa68d9f03cb2261a5ea1f156fa50ee899f141de2b36e329f62f5",
+      "99b0ec6401a65287e22466c362d118dbf699536ef521b7f1b7d2eedf48368083"
+    ],
+    "robust_rejected": {
+      "2": "distance 4.879458 > seuil 0.291013"
+    },
+    "fedavg_accepted": [
+      0,
+      1,
+      2
+    ],
+    "robust_model": "scenariobaa373fb663548e58955515dfba23203:r1:model",
+    "fedavg_model": "scenariobaa373fb663548e58955515dfba23203:r1:fedavg-replay"
+  },
+  "E": {
+    "pending_survived_restart": [
+      "outage065390977342409e82d62a8faf440df2:r1:clinic-1",
+      "outage065390977342409e82d62a8faf440df2:r1:clinic-2",
+      "outage065390977342409e82d62a8faf440df2:r1:clinic-3"
+    ],
+    "records_after_replay": 6,
+    "no_duplicates": true,
+    "provenance": {
+      "record": {
+        "author": "0xbD16C8a0cC7B4942b654AF326DA20c5092140B61",
+        "body": {
+          "actor": "clinic-1",
+          "case": "8faf97745b3d47f38005d4ce54f95c79",
+          "experiment": "outage065390977342409e82d62a8faf440df2",
+          "explanation_hash": "7ae744cfc093dae14f023ad010cc255c4edff750d0dd48f2b83b04cfabf32122",
+          "hash": "6f16debd239bd0c1d2e0bfbf78f12a3bf3d7946147348715266de947cc9f0ea0",
+          "id": "18534ed4a4294e81982f5e56aa9969df",
+          "key": "case:8faf97745b3d47f38005d4ce54f95c79",
+          "kind": "decision",
+          "model": "outage065390977342409e82d62a8faf440df2:r1:model",
+          "probability": 0.5007819649790939,
+          "round": 1,
+          "schema": 1,
+          "timestamp": "2026-12-06T10:19:59.114860+00:00",
+          "validation": "educational_simulation"
+        },
+        "signature": "10962bbe9a0940ebae98032e3a29c9e13ba7a7caa219aebb6b58b6a04737abab3ed8766598531cd1e5a36dddb4674c985a1e5e1c357481fa47cfd2cafb593bb61b",
+        "receipt": {
+          "id": "900aea32b6269d9c5ecdc8a6c126519500e1d5b884db8a2c0aa14c9c59f0049d",
+          "sequence": 6,
+          "confirmed": true,
+          "adapter": "local-simulator"
+        }
+      },
+      "children": [
+        {
+          "record": {
+            "author": "0xc12Acbc1Cbc79B0E8A5f95C7370a7c41b66D36f6",
+            "body": {
+              "accepted": [
+                "outage065390977342409e82d62a8faf440df2:r1:clinic-1",
+                "outage065390977342409e82d62a8faf440df2:r1:clinic-2",
+                "outage065390977342409e82d62a8faf440df2:r1:clinic-3"
+              ],
+              "actor": "server",
+              "configuration": {
+                "threshold": 3.0,
+                "weighting": "declared_training_samples"
+              },
+              "experiment": "outage065390977342409e82d62a8faf440df2",
+              "hash": "6f16debd239bd0c1d2e0bfbf78f12a3bf3d7946147348715266de947cc9f0ea0",
+              "id": "outage065390977342409e82d62a8faf440df2:r1:model",
+              "key": "outage065390977342409e82d62a8faf440df2:model",
+              "kind": "model",
+              "metrics": {
+                "test": {
+                  "accuracy": 0.8875,
+                  "log_loss": 0.6528281569480896
+                },
+                "validation": {
+                  "accuracy": 0.8833333333333333,
+                  "log_loss": 0.6536480188369751
+                }
+              },
+              "parent": "outage065390977342409e82d62a8faf440df2:r0:model",
+              "rejected": {},
+              "round": 1,
+              "schema": 1,
+              "strategy": "robust",
+              "timestamp": "2026-12-06T10:19:59.057301+00:00"
+            },
+            "signature": "5b1ccd84b1f6b7266d8461093eca8dd49cdecb9575505f25773780681a2728b92a945700c6c4e3850c0204dcd862ac8894b38666642cc21f0f8f0065131fcdda1b",
+            "receipt": {
+              "id": "ba58228944fca2690b51e2fd47697a7b36c66f6c661a25371f172762bc9f24d9",
+              "sequence": 5,
+              "confirmed": true,
+              "adapter": "local-simulator"
+            }
+          },
+          "children": [
+            {
+              "record": {
+                "author": "0xc12Acbc1Cbc79B0E8A5f95C7370a7c41b66D36f6",
+                "body": {
+                  "accepted": [],
+                  "actor": "server",
+                  "configuration": {},
+                  "experiment": "outage065390977342409e82d62a8faf440df2",
+                  "hash": "53c3712e0420a9459e44226e1d4a828311c565dc444fdc78342a5e281dbb6444",
+                  "id": "outage065390977342409e82d62a8faf440df2:r0:model",
+                  "key": "outage065390977342409e82d62a8faf440df2:model",
+                  "kind": "model",
+                  "metrics": {},
+                  "parent": null,
+                  "rejected": {},
+                  "round": 0,
+                  "schema": 1,
+                  "strategy": "initial",
+                  "timestamp": "2026-12-06T10:19:43.254141+00:00"
+                },
+                "signature": "04fc1e1f850f81bd9adbbf132b64539b0769b97887eeb7dfad314e39589cbc10063037735ec9a978547df3fccdd16b35833f4177bf9dad7712630e750950dba71c",
+                "receipt": {
+                  "id": "36bcc24c5e84e3b06c3fd69188740939e50930c36bdb31d8e872f00f0baceb2b",
+                  "sequence": 1,
+                  "confirmed": true,
+                  "adapter": "local-simulator"
+                }
+              },
+              "children": []
+            },
+            {
+              "record": {
+                "author": "0xbD16C8a0cC7B4942b654AF326DA20c5092140B61",
+                "body": {
+                  "actor": "clinic-1",
+                  "experiment": "outage065390977342409e82d62a8faf440df2",
+                  "hash": "b77d2803b7f4c6e066e522832c851490c33dd5247f1a06faffa1ac9486fc1b4a",
+                  "id": "outage065390977342409e82d62a8faf440df2:r1:clinic-1",
+                  "key": "outage065390977342409e82d62a8faf440df2:clinic-1",
+                  "kind": "contribution",
+                  "metrics": {
+                    "test_accuracy": 0.9,
+                    "validation_accuracy": 0.6842105263157895
+                  },
+                  "parent": "outage065390977342409e82d62a8faf440df2:r0:model",
+                  "privacy": {
+                    "differential_privacy": false,
+                    "secure_aggregation": false
+                  },
+                  "round": 1,
+                  "samples": 57,
+                  "schema": 1,
+                  "timestamp": "2026-12-06T10:19:56.596729+00:00",
+                  "training": {
+                    "cohort_partition": "1/3",
+                    "cohort_seed": 42,
+                    "dimensions": 6,
+                    "epochs": 2,
+                    "lr": 0.15,
+                    "non_iid": true,
+                    "partition": "60/20/20",
+                    "seed": 43
+                  }
+                },
+                "signature": "7640980cbb76dbb374579c96c2645d9a23f132ae4d2197fddab4e4bfeb432e737852c38ea05edbeac0e71eefcd2813ce4175e787907e09b5468abd0a9149ff9b1c",
+                "receipt": {
+                  "id": "8e67b426d6c1f50da1c73548fc80a9fcc18de120bb4f9b6f6072d472d1685628",
+                  "sequence": 2,
+                  "confirmed": true,
+                  "adapter": "local-simulator"
+                }
+              },
+              "children": []
+            },
+            {
+              "record": {
+                "author": "0x821F864cc3103875F6D0F065D1c51B39bAF8f3d9",
+                "body": {
+                  "actor": "clinic-2",
+                  "experiment": "outage065390977342409e82d62a8faf440df2",
+                  "hash": "339172e7ab88ad9dfe8bc4dc896f24d7408ca6db4c94d64c988cdccd42dd82d4",
+                  "id": "outage065390977342409e82d62a8faf440df2:r1:clinic-2",
+                  "key": "outage065390977342409e82d62a8faf440df2:clinic-2",
+                  "kind": "contribution",
+                  "metrics": {
+                    "test_accuracy": 0.6153846153846154,
+                    "validation_accuracy": 0.8846153846153846
+                  },
+                  "parent": "outage065390977342409e82d62a8faf440df2:r0:model",
+                  "privacy": {
+                    "differential_privacy": false,
+                    "secure_aggregation": false
+                  },
+                  "round": 1,
+                  "samples": 76,
+                  "schema": 1,
+                  "timestamp": "2026-12-06T10:19:56.625343+00:00",
+                  "training": {
+                    "cohort_partition": "2/3",
+                    "cohort_seed": 42,
+                    "dimensions": 6,
+                    "epochs": 2,
+                    "lr": 0.15,
+                    "non_iid": true,
+                    "partition": "60/20/20",
+                    "seed": 1043
+                  }
+                },
+                "signature": "543ff82cef303897b795bf08ff519b3ff2eedb3ca0c73c3c669d2b9edfa7de0f502900e4535e482b20e2f0b8ee4dbd0b8b798b5e1662544b3ee30243946f43bb1b",
+                "receipt": {
+                  "id": "9c478f683bafeae134def3ae58c5afebc12a6a91e0ae979b7108af6d46bca19a",
+                  "sequence": 3,
+                  "confirmed": true,
+                  "adapter": "local-simulator"
+                }
+              },
+              "children": []
+            },
+            {
+              "record": {
+                "author": "0xc051C660b68Ce1512C9DD22F44eBEbAdC2239C11",
+                "body": {
+                  "actor": "clinic-3",
+                  "experiment": "outage065390977342409e82d62a8faf440df2",
+                  "hash": "39ab5a88b044c1535c5878c95f17de5ba91175f6269121da75b5870b3afa944d",
+                  "id": "outage065390977342409e82d62a8faf440df2:r1:clinic-3",
+                  "key": "outage065390977342409e82d62a8faf440df2:clinic-3",
+                  "kind": "contribution",
+                  "metrics": {
+                    "test_accuracy": 0.84375,
+                    "validation_accuracy": 0.9375
+                  },
+                  "parent": "outage065390977342409e82d62a8faf440df2:r0:model",
+                  "privacy": {
+                    "differential_privacy": false,
+                    "secure_aggregation": false
+                  },
+                  "round": 1,
+                  "samples": 96,
+                  "schema": 1,
+                  "timestamp": "2026-12-06T10:19:56.521259+00:00",
+                  "training": {
+                    "cohort_partition": "3/3",
+                    "cohort_seed": 42,
+                    "dimensions": 6,
+                    "epochs": 2,
+                    "lr": 0.15,
+                    "non_iid": true,
+                    "partition": "60/20/20",
+                    "seed": 2043
+                  }
+                },
+                "signature": "e922769b0f3235e1d4935ba1801f701d3d200431e4fce3f8e4db2bb41729734b0d0da48f15b7fb0a1bab304a7ffaccdd3a26af1ccdf3333c48ae9ac728c0f2841b",
+                "receipt": {
+                  "id": "fb2333820515ff69ca22b485871244873b08788925bcd150ffa90a57c1c7e29a",
+                  "sequence": 4,
+                  "confirmed": true,
+                  "adapter": "local-simulator"
+                }
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
