@@ -2,7 +2,7 @@ name: FedTrace verification
 on: [push, pull_request]
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright 1.56 has no chromium for ubuntu 26.04 (now ubuntu-latest)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
