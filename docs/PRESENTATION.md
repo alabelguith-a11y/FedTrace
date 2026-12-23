@@ -24,12 +24,12 @@ Un modèle issu d'un apprentissage fédéré ne suffit pas à expliquer une déc
 
 FedTrace combine quatre mécanismes :
 
-1. **Apprentissage local** : chaque clinique entraîne une copie du modèle sur sa tranche d'une cohorte synthétique unique, découpée artificiellement.
+1. **Apprentissage local** : chaque clinique entraîne une copie du modèle (réseau de neurones, XGBoost ou régression logistique) sur sa tranche d'une cohorte synthétique unique, découpée artificiellement.
 2. **Identité et signature** : chaque contribution est associée à une clé et signée.
-3. **Registre de preuves** : les enveloppes canoniques, empreintes SHA-256 et références sont ancrées dans un registre.
+3. **Blockchain de consortium** : les enveloppes canoniques, empreintes SHA-256 et références sont ancrées dans Hyperledger Besu, où quatre validateurs votent chaque bloc.
 4. **Certification avant inférence** : une décision n'est produite que si le modèle déployé correspond à un modèle confirmé.
 
-Les données, les deltas NPZ et les modèles restent dans le stockage privé local ; le registre conserve les preuves et les références nécessaires à l'audit.
+Les données, les mises à jour NPZ et les modèles restent dans le stockage privé local ; la blockchain conserve les preuves et les références nécessaires à l'audit.
 
 ---
 
@@ -41,10 +41,10 @@ flowchart LR
     C2[Clinique 2<br/>processus Python] --> S
     C3[Clinique 3<br/>processus Python] --> S
     S --> O[Outbox SQLite<br/>durable]
-    O --> L{Adaptateur de registre}
-    L --> LL[Ledger local<br/>chaîné SHA-256]
-    L --> EV[EVM local<br/>contrat Solidity]
-    S --> P[Stockage privé<br/>modèles, deltas, cas]
+    O --> L{Passerelle}
+    L --> B[Besu QBFT<br/>contrat Solidity<br/>4 validateurs]
+    L -.->|tests| LL[Simulateur<br/>SQLite]
+    S --> P[Stockage privé<br/>modèles, mises à jour, cas]
     P --> I[Inférence certifiée]
     I --> D[Décision + explication]
     D --> O
@@ -53,7 +53,7 @@ flowchart LR
     A --> L
 ```
 
-**Frontières importantes :** les cliniques sont trois processus Python distincts, mais ils s'exécutent sur le même hôte. Le serveur local peut donc lire les fichiers des cliniques ; les signatures attribuent une contribution à une clé locale, pas à un établissement réel.
+**Frontières importantes :** les cliniques sont trois processus Python distincts et les validateurs quatre conteneurs, mais tous s'exécutent sur le même hôte. Le serveur local peut donc lire les fichiers des cliniques ; les signatures attribuent une contribution à une clé locale, pas à un établissement réel.
 
 ---
 
@@ -64,14 +64,14 @@ sequenceDiagram
     participant C as Processus cliniques
     participant S as Service
     participant O as Outbox
-    participant R as Registre
+    participant R as Blockchain
     participant U as Utilisateur
 
     S->>O: Modèle initial signé
     O->>R: Ancrage du root
     S->>C: Parent + configuration
     C->>C: Entraînement local déterministe
-    C->>S: Delta NPZ + métadonnées signées
+    C->>S: Mise à jour NPZ + métadonnées signées
     S->>O: Contributions dépendantes du parent
     O->>R: Soumission idempotente
     R-->>S: Contributions confirmées
@@ -81,7 +81,7 @@ sequenceDiagram
     R-->>S: Modèle confirmé et déployé
     U->>S: Cas synthétique
     S->>S: Vérification du hash du modèle
-    S->>S: Inférence + explication exacte
+    S->>S: Inférence + explication
     S->>O: Décision signée
     O->>R: Ancrage de la décision
     U->>R: Parcours de provenance
@@ -91,10 +91,10 @@ sequenceDiagram
 
 1. Le service crée ou recharge le modèle parent.
 2. `launch_clinics` démarre un processus par clinique.
-3. Chaque processus entraîne localement un modèle linéaire et produit un delta.
-4. Le delta est sérialisé canoniquement, haché et signé par l'identité de la clinique.
+3. Chaque processus entraîne localement le modèle choisi et produit une mise à jour : une différence de poids, ou de nouveaux arbres.
+4. La mise à jour est sérialisée canoniquement, hachée et signée par l'identité de la clinique.
 5. L'outbox attend la confirmation de toutes les contributions.
-6. Le service vérifie les artefacts puis agrège les deltas acceptés.
+6. Le service vérifie les artefacts puis agrège les mises à jour acceptées.
 7. Le nouveau modèle référence son parent et toutes les contributions acceptées ou rejetées.
 8. Après confirmation, il devient le modèle déployé pour le round suivant.
 
@@ -116,16 +116,18 @@ Une modification des poids, des métadonnées ou de l'explication change donc l'
 
 ## 6. Le registre et l'outbox
 
-### Registre local
+### Contrôles à l'écriture
 
-Le mode par défaut est un simulateur persistant dans SQLite : chaque entrée référence le hash de l'entrée précédente. Il valide notamment :
+Le contrat Solidity, exécuté par chaque validateur, vérifie notamment :
 
 - l'auteur et son rôle ;
-- le schéma et les identifiants ;
+- l'unicité des identifiants ;
 - le parent et le round ;
 - les références de contributions ;
 - les doublons de clinique ;
 - le hash du modèle et de l'explication.
+
+La passerelle Python vérifie en plus le schéma des métadonnées JSON et leur correspondance avec ces champs.
 
 ### Outbox durable
 
@@ -146,17 +148,17 @@ Cette mécanique permet au serveur de redémarrer sans régénérer une signatur
 Deux stratégies sont disponibles :
 
 - **FedAvg** : moyenne pondérée par les échantillons déclarés.
-- **Robuste** : calcule la distance de chaque delta à la médiane des vecteurs et rejette les contributions au-delà du seuil.
+- **Robuste** : calcule la distance de chaque mise à jour à la médiane et rejette les contributions au-delà du seuil. Pour les arbres, la distance porte sur leurs prédictions.
 
-Les mêmes deltas empoisonnés sont réutilisés pour comparer les stratégies. Le modèle enregistré contient :
+Les mêmes mises à jour empoisonnées sont réutilisées pour comparer les stratégies : **AUC de 0,90 avec le filtre robuste, 0,20 avec FedAvg**. Le modèle enregistré contient :
 
 - le parent ;
 - les contributions acceptées ;
 - les contributions rejetées et la raison ;
 - la stratégie et le seuil ;
-- les métriques de validation et de test.
+- les métriques de validation et de test (AUC, sensibilité, spécificité, exactitude).
 
-La stratégie robuste réduit l'influence du delta anormal, mais elle ne constitue pas une garantie générale contre les comportements byzantins.
+La stratégie robuste réduit l'influence de la mise à jour anormale, mais elle ne constitue pas une garantie générale contre les comportements byzantins.
 
 ---
 
@@ -167,7 +169,7 @@ Avant une inférence, le service :
 1. charge une copie privée du modèle déployé ;
 2. recalcule son empreinte ;
 3. vérifie qu'un modèle confirmé porte exactement cette empreinte ;
-4. refuse l'inférence si le registre est indisponible ou si le modèle a été substitué.
+4. refuse l'inférence si la blockchain est indisponible, si elle n'avance plus ou si le modèle a été substitué.
 
 La décision contient :
 
@@ -177,7 +179,7 @@ La décision contient :
 - l'identité de la clinique ;
 - le cas synthétique pseudonymisé.
 
-L'explication sérialise les contributions de chaque variable au logit, avec le même hash que celui ancré dans le registre. La vérification compare les octets téléchargés à l'empreinte enregistrée.
+L'explication donne la part de chaque variable dans le logit : gradients intégrés pour les réseaux et la régression, TreeSHAP pour les arbres. Son hash est ancré dans le registre. La vérification compare les octets téléchargés à l'empreinte enregistrée.
 
 ---
 
@@ -199,23 +201,27 @@ La même logique est exposée par l'API FastAPI et la console React : état du r
 
 ---
 
-## 10. Les deux modes de registre
+## 10. Une vraie blockchain de consortium
 
-### Simulateur local
+### Hyperledger Besu, par défaut
 
-- Persistance SQLite.
-- Chaîne de hash locale.
-- Rapide pour les tests, les scénarios et la démonstration.
+- Quatre validateurs, un par organisation : le serveur et trois cliniques.
+- Consensus QBFT : trois votes sur quatre pour accepter un bloc, qui est alors définitif.
+- Réseau fermé : nœuds et comptes autorisés un par un, gaz gratuit.
+- Contrat Solidity `FedTrace` : rôles, signatures, parents, rounds, références et doublons.
+
+| Validateurs arrêtés | Effet mesuré |
+|---|---|
+| 1 sur 4 | Aucun arrêt, le client passe au validateur suivant |
+| 2 sur 4 | Plus aucun bloc : les preuves attendent, les prédictions sont refusées |
+| Retour des deux | Reprise en 41 secondes, sans perte ni doublon |
+
+### Simulateur SQLite, pour les tests
+
+- Chaîne de hash locale, sans Docker, en quelques millisecondes.
 - Ne représente pas un consensus distribué.
 
-### Adaptateur EVM
-
-- Transactions réelles vers un nœud Ganache de développement.
-- Contrat Solidity `FedTrace`.
-- Vérification des rôles, signatures, parents, rounds, références et doublons.
-- Les métadonnées JSON riches sont validées par la passerelle avant l'appel structuré au contrat.
-
-Le mode EVM reste un environnement local de développement : un seul nœud ne démontre ni tolérance aux fautes ni gouvernance de consortium.
+Le consensus est réel, mais les quatre validateurs tournent sur une seule machine : ce prototype ne démontre pas la gouvernance d'un consortium.
 
 ---
 
@@ -223,9 +229,9 @@ Le mode EVM reste un environnement local de développement : un seul nœud ne d�
 
 ### Préparer
 
-```powershell
+```bash
+python -m scripts.network
 python -m fedtrace.cli demo --rounds 3 --clinics 3 --epochs 6 --seed 42
-$env:FEDTRACE_DEMO='1'
 python -m fedtrace.cli serve
 ```
 
@@ -233,40 +239,46 @@ Ouvrir `http://127.0.0.1:8000`, puis utiliser le jeton local pour lancer une exp
 
 ### Montrer dans la console
 
-1. Le tableau de bord et les trois cliniques.
+1. Le tableau de bord, les trois cliniques et le numéro de bloc qui avance.
 2. Les contributions signées et leurs reçus confirmés.
 3. Le modèle déployé et sa chaîne de parents.
-4. Une inférence synthétique et ses contributions au logit.
+4. Une inférence synthétique et la part de chaque variable.
 5. La vérification de l'explication téléchargée.
 6. La provenance complète jusqu'au modèle initial.
+7. L'état des validateurs, puis l'arrêt de l'un d'eux.
 
 ### Montrer les scénarios
 
-```powershell
+```bash
 python -m scripts.scenarios
 ```
 
 - **A** : parcours nominal et provenance.
 - **B** : octets d'explication modifiés, vérification refusée.
 - **C** : modèle substitué, inférence refusée.
-- **D** : mêmes deltas empoisonnés comparés en robuste et FedAvg.
+- **D** : mêmes mises à jour empoisonnées comparées en robuste et FedAvg.
 - **E** : panne après entraînement, reprise durable sans doublon.
+- **F** : arrêt d'un puis de deux validateurs, et reprise.
 
 ---
 
-## 12. Résultats de validation
+## 12. Résultats
 
-Les résultats consignés dans `reports/VALIDATION.md` indiquent :
+Qualité des modèles sur les cas réservés par le serveur, dix graines :
 
-- 26 tests backend réussis ;
-- scénarios A à E réussis avec assertions actives, sur le registre local et sur le nœud EVM ;
-- contrat compilé et test intégré réussi ;
-- 10 preuves EVM confirmées, historique de trois modèles et vérification native d'une décision ;
-- build frontend, test d'états et test navigateur réussis ;
-- 30 mutations d'explication détectées ;
-- 6 refus sur 6 pannes de registre dans les essais définis.
+| Modèle | AUC | Sensibilité | Spécificité |
+|---|---|---|---|
+| Réseau de neurones | 0,93 | 87 % | 81 % |
+| XGBoost | 0,91 | 87 % | 79 % |
+| Régression logistique | 0,84 | 81 % | 75 % |
 
-Les benchmarks couvrent trois graines, deux dimensions et trois modes de mesure, sur les deux registres : surcoût de 0,7–1,3 % en local et de 5–9 % en EVM, gaz par round quasi constant (3,71 M contre 3,72 M) entre 6 et 600 poids. Ils mesurent un prototype sur un poste de développement, pas une capacité de production ni un coût EVM en gaz.
+Coût de la certification d'un round, trois graines et deux tailles de modèle :
+
+- **4 secondes sur Besu**, une par preuve, quelle que soit la taille du modèle ;
+- moins de 0,1 seconde sur le simulateur ;
+- gaz presque constant : 3,95 M contre 3,96 M quand le modèle est 26 fois plus gros.
+
+Vérifications : 30 falsifications d'explication détectées sur 30, aucun faux refus sur 30 inférences, 6 refus sur 6 pannes. Les tests et les scénarios A à F sont consignés dans `reports/VALIDATION.md`. Ces mesures portent sur un prototype et des données synthétiques, sur un poste de développement.
 
 ---
 
@@ -286,15 +298,15 @@ La certification prouve une provenance enregistrée et vérifiable. Elle ne prou
 
 ## 14. Limites et suites possibles
 
-- Les données et les deltas ne sont pas confidentiels : le hachage ne chiffre rien.
-- Les clés de toutes les cliniques sont administrées sur le même hôte.
+- Les données et les mises à jour ne sont pas confidentielles : le hachage ne chiffre rien.
+- Les clés des cliniques et des validateurs sont administrées sur le même hôte.
 - Les volumes d'échantillons sont déclarés et non vérifiés indépendamment.
 - Il n'y a pas de confidentialité différentielle ni d'agrégation sécurisée.
-- Le registre EVM de démonstration n'est pas un consortium distribué.
+- Les validateurs ne sont pas répartis entre des organisations indépendantes, et aucun validateur malveillant n'a été simulé.
 - La robustesse testée est une stratégie d'agrégation, pas une preuve de sécurité byzantine.
 - Le prototype n'a pas été testé sur un réseau hospitalier ni sur des données patients.
 
-Les suites naturelles sont une séparation administrative des identités, un déploiement multi-nœuds, une politique de gestion des clés, une protection des artefacts hors chaîne et une évaluation indépendante sur des données adaptées.
+Les suites naturelles sont un jeu de données réel, une répartition des validateurs entre établissements, une politique de gestion des clés, une protection des artefacts hors chaîne et une évaluation indépendante sur des données adaptées.
 
 ---
 

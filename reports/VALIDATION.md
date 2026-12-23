@@ -39,3 +39,29 @@ Environnement : Linux, Python 3.14.10, PyTorch 2.15.0 CPU, NumPy 2.5.4, Node 24,
 | `FEDTRACE_LEDGER=evm python -m scripts.benchmark --repeats 3 --dimensions 6 600` | 18 lignes ; surcoût 9,4 % et 5,5 % ; gaz du mode complet 3,706 M et 3,721 M par round ; 30/30 falsifications détectées, 0/30 faux refus, 6/6 refus de panne | `../benchmarks/evm/` |
 
 Les tests de contrat, le build et les tests frontend ainsi que le test navigateur n'ont pas été réexécutés lors de ce complément ; ils ne dépendent pas des fichiers modifiés (`fedtrace/federation.py`, `scripts/`).
+
+## Complément exécuté le 23 décembre 2026
+
+Environnement : Linux, Docker, Hyperledger Besu 26.12.1, Python 3.14.10, PyTorch 2.15.0 CPU, XGBoost 3.5.0, NumPy 2.5.4, Vite 6.4.6. Trois changements : un consortium Besu QBFT à quatre validateurs remplace Ganache et devient le registre par défaut ; un réseau de neurones et XGBoost s'ajoutent à la régression logistique, avec leurs explications ; les modèles sont notés par AUC, sensibilité et spécificité.
+
+| Commande ou contrôle | Résultat réellement observé | Preuve |
+|---|---|---|
+| `python -m pytest -q`, lancé en parties parallèles | **74 passed** sous Python 3.14, et **74 passed** sous Python 3.11 avec PyTorch 2.8.0 et XGBoost 2.1.4 | sortie console |
+| `python -m scripts.network` sans chaîne existante | Quatre validateurs prêts et contrat déployé en 19 s ; relancée, la commande ne change rien | sortie console |
+| `npm --prefix contracts test` | **1 test intégré réussi** sur Besu, dont le refus d'un compte non autorisé par les validateurs eux-mêmes | sortie console |
+| `python -m scripts.validate_evm` | **10 preuves confirmées**, historique de 3 modèles, vérification native de décision vraie, provenance jusqu'au root ; 9,36 M de gaz | `evm-validation.json` |
+| `python -m scripts.scenarios` | **A, B, C, D, E, F réussis** en 111 s ; 12 transactions du parcours nominal avec identifiant, bloc et gaz | `scenarios-evm.json` |
+| Scénario D | Clinique 3 rejetée par le filtre robuste, AUC de test 0,905 ; mêmes mises à jour avec FedAvg, AUC 0,197 | `scenarios-evm.json` |
+| Scénario F | Un validateur arrêté : round complet ancré par le suivant. Deux arrêtés : décision pending, prédictions refusées. Retour : 41,0 s, 6 preuves sans doublon | `scenarios-evm.json` |
+| `FEDTRACE_LEDGER=local python -m scripts.scenarios` | **A, B, C, D, E réussis** sur le simulateur | `scenarios.json` |
+| `python -m scripts.benchmark --repeats 3 --dimensions 6 600` | 18 lignes ; 4,0 s d'ancrage par round certifié ; gaz 3,948 M et 3,963 M ; 30/30 falsifications détectées, 0/30 faux refus, 6/6 refus de panne | `../benchmarks/evm/` |
+| La même avec `FEDTRACE_LEDGER=local` | 18 lignes ; surcoût 2,1 % et 3,3 % ; mêmes taux de détection et de refus | `../benchmarks/` |
+| Comparaison des trois familles, dix graines | AUC 0,842 (logistique), 0,927 (réseau), 0,913 (XGBoost) ; code relancé depuis `docs/BENCHMARKS.md`, chiffres identiques | sortie console |
+| `npm run build` et `npm test` dans frontend | Build TypeScript et Vite réussi ; **1 test réussi** | sortie console |
+| Test navigateur Playwright | **1 test réussi** sur la chaîne réelle, desktop et mobile, avec le navigateur Brave du poste à la place du Chromium de Playwright | captures PNG |
+| Panne jouée devant la console | Un validateur arrêté : 3 / 4 affiché, inférence confirmée en 2,1 s. Deux arrêtés : « Indisponible », 503 `ledger_unavailable`. `scripts.network` : inférence de nouveau confirmée après 42 s | sortie console |
+| Remplacement du jeu de données dans une copie | CSV artificiel de 569 lignes et 30 colonnes, seuls `FEATURES` et `dataset()` modifiés : trois familles entraînées, clinique empoisonnée rejetée, décision vérifiée | sortie console |
+| `npm audit` dans frontend | **0 vulnérabilité** après passage de Vite 6.4.5 à 6.4.6 ; la 6.4.5 a une faille critique quand son serveur de développement est exposé au réseau | sortie console |
+| `npm audit` dans contracts | **2 signalements** au lieu de 36 : `tmp` élevé, `solc` faible | sortie console |
+
+Non exécutés : `demo.ps1` et toute commande sous Windows, la CI GitHub, un validateur malveillant, des validateurs sur plusieurs machines, des données réelles. Les quatre validateurs, les cliniques et toutes les clés sont sur le même poste : le consensus est réel, l'indépendance des organisations ne l'est pas.

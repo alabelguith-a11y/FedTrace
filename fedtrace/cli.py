@@ -1,6 +1,8 @@
 import argparse
 import json
 import os
+from .ledger import Unavailable
+from .models import FAMILIES
 from .service import Service
 
 
@@ -13,15 +15,15 @@ def main():
     parser.add_argument('--epochs',type=int,default=6)
     parser.add_argument('--seed',type=int,default=42)
     parser.add_argument('--strategy',choices=['robust','fedavg'],default='robust')
+    parser.add_argument('--model',choices=FAMILIES,default='mlp')
     parser.add_argument('--poison',action='store_true')
     parser.add_argument('--port',type=int,default=8000)
     args=parser.parse_args()
-    os.environ['FEDTRACE_HOME']=args.home
-    from .api import service
-    s=service()
+    os.environ['FEDTRACE_HOME']=args.home  # read by the server in fedtrace.api
+    s=Service(args.home)
     if args.command=='demo':
-        s.run(rounds=args.rounds,clinics=args.clinics,epochs=args.epochs,seed=args.seed,strategy=args.strategy,poison=args.poison)
-        decision=s.infer([.4,-.3,.8,.2,-.1,.5])
+        s.run(model=args.model,rounds=args.rounds,clinics=args.clinics,epochs=args.epochs,seed=args.seed,strategy=args.strategy,poison=args.poison)
+        decision=s.infer()
         print(json.dumps({'decision':decision,'verification':s.verify(decision['id']),
                           'provenance':s.ledger.provenance(decision['id'])},ensure_ascii=False,indent=2))
     elif args.command=='serve':
@@ -37,4 +39,7 @@ def main():
 
 
 if __name__=='__main__':
-    main()
+    try:
+        main()
+    except Unavailable as exc:
+        raise SystemExit('Ledger unavailable: %s\nStart the network: python -m scripts.network\nNothing is lost, then continue with: python -m fedtrace.cli resume'%exc)

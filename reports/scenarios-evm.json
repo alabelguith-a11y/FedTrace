@@ -1,32 +1,32 @@
 {
   "A": {
-    "decision": "0260f4ae956e4759ae26f2669137271d",
+    "decision": "41969bfe1aa54bcb9cd5c2ac067095a0",
     "verified": true,
     "provenance": {
       "record": {
         "body": {
           "actor": "clinic-1",
-          "case": "2c467ef0fa1042cd9398f1b392ebf457",
-          "experiment": "scenario75f4edc5fffa4f56a0e8c08f9ede746d",
-          "explanation_hash": "ed53dadb9467c34db6a1a3d70e90feeabcd9743b5d6efe17a0e9ad9bc14fa4be",
-          "hash": "ca0a3969c661c875eaa248cc577475c9dd382264ba5836ce2647f5461751308d",
-          "id": "0260f4ae956e4759ae26f2669137271d",
-          "key": "case:2c467ef0fa1042cd9398f1b392ebf457",
+          "case": "e5259ff529fc4d3497f2a82641a471a0",
+          "experiment": "scenario5b91b48884414387ab5d8c5b32e4ba16",
+          "explanation_hash": "3c056120cb9ee8a0d8d58d3820b8b8be249cd5cdcfb5c7a19006983efbc9ac89",
+          "hash": "d8a2a0c5d2c6930ce2d4daf276498743184ea1244e9721bc667321b9baf399f2",
+          "id": "41969bfe1aa54bcb9cd5c2ac067095a0",
+          "key": "case:e5259ff529fc4d3497f2a82641a471a0",
           "kind": "decision",
-          "model": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r2:model",
-          "probability": 0.5606172476528669,
+          "model": "scenario5b91b48884414387ab5d8c5b32e4ba16:r2:model",
+          "probability": 0.7270382586225421,
           "round": 2,
           "schema": 1,
-          "timestamp": "2026-12-06T10:15:44.674556+00:00",
+          "timestamp": "2026-12-22T23:47:51.136971+00:00",
           "validation": "educational_simulation"
         },
-        "signature": "7fcf08a48f4b7eec0c2a0f692587f14eeb2caea4f38a6b0f4763e4c9c7c0666227a73b6b93266fad684077336b2effa833818a50eb7ec4fc2a334136f858ea3e1c",
-        "author": "0x91857B12464Af25b473148c84a36a17A2367652D",
+        "signature": "0aa50e9de1293c99ab463ff365100cfbc79506c6662628ec133dd85406d2b24c79fd1a3899589dc882c8918745d8f4affd405bcf4fb10d7a0c33097dee278d851c",
+        "author": "0xD0927eB5E60eAD26a451f6bF3ba87898839DD04e",
         "receipt": {
-          "id": "7ad4dc162a9cfe14aab05c9ff59a803a4c5f260f1f6ab59c8db1e6af6a64b041",
-          "block": 30,
+          "id": "a656bbc6e1349c26d43d9f47cc96be4285ff2321736c8d95e78676e8cdc4d207",
+          "block": 879,
           "confirmed": true,
-          "adapter": "evm-dev-chain"
+          "adapter": "besu-qbft"
         }
       },
       "children": [
@@ -34,45 +34,53 @@
           "record": {
             "body": {
               "accepted": [
-                "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r2:clinic-1",
-                "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r2:clinic-2"
+                "scenario5b91b48884414387ab5d8c5b32e4ba16:r2:clinic-1",
+                "scenario5b91b48884414387ab5d8c5b32e4ba16:r2:clinic-2"
               ],
               "actor": "server",
               "configuration": {
+                "dimensions": 6,
+                "model": "mlp",
                 "threshold": 3.0,
                 "weighting": "declared_training_samples"
               },
-              "experiment": "scenario75f4edc5fffa4f56a0e8c08f9ede746d",
-              "hash": "ca0a3969c661c875eaa248cc577475c9dd382264ba5836ce2647f5461751308d",
-              "id": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r2:model",
-              "key": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:model",
+              "experiment": "scenario5b91b48884414387ab5d8c5b32e4ba16",
+              "hash": "d8a2a0c5d2c6930ce2d4daf276498743184ea1244e9721bc667321b9baf399f2",
+              "id": "scenario5b91b48884414387ab5d8c5b32e4ba16:r2:model",
+              "key": "scenario5b91b48884414387ab5d8c5b32e4ba16:model",
               "kind": "model",
               "metrics": {
                 "test": {
-                  "accuracy": 0.8625,
-                  "log_loss": 0.5875099301338196
+                  "accuracy": 0.85,
+                  "auc": 0.9211953095448241,
+                  "log_loss": 0.36921027302742004,
+                  "sensitivity": 0.8543689320388349,
+                  "specificity": 0.8441558441558441
                 },
                 "validation": {
-                  "accuracy": 0.8958333333333334,
-                  "log_loss": 0.5858260989189148
+                  "accuracy": 0.8388888888888889,
+                  "auc": 0.9110389610389611,
+                  "log_loss": 0.38832923769950867,
+                  "sensitivity": 0.8454545454545455,
+                  "specificity": 0.8285714285714286
                 }
               },
-              "parent": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:model",
+              "parent": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:model",
               "rejected": {
-                "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r2:clinic-3": "distance 4.413961 > seuil 0.269464"
+                "scenario5b91b48884414387ab5d8c5b32e4ba16:r2:clinic-3": "distance 69.861435 > seuil 6.090193"
               },
               "round": 2,
               "schema": 1,
               "strategy": "robust",
-              "timestamp": "2026-12-06T10:15:44.399763+00:00"
+              "timestamp": "2026-12-22T23:47:50.150208+00:00"
             },
-            "signature": "b3437485f87bdc1e86a136425f8b67caf90692b860c3ff2bc4051dfcbe461efa0bbd2233efd4742d7f0721dfbc854bdff026ce3fb3826be68fd1c9f211e699d51b",
-            "author": "0xA2a4E32B9aF014384043Ee36AC5d33E480c06d06",
+            "signature": "4df44f367d2e4f76322fc4bdca5fb52ffaec3593a9ae6c43045c045f3f2aa4733cd46298ca91db8c96137d01636bbadfe83c3d9cb9c81541a06d28d44d7b88791b",
+            "author": "0x7c4cb7540BCdD1cf25CB4E457aC3B7dCBb511473",
             "receipt": {
-              "id": "12c4bb7d3e435dec81d62188b9f682a6b326417b82afa5cdcbede3a42fa19244",
-              "block": 29,
+              "id": "80638550e07c48ee5f7793782c7327e6421b823b09e33bd7b8002a592d297880",
+              "block": 878,
               "confirmed": true,
-              "adapter": "evm-dev-chain"
+              "adapter": "besu-qbft"
             }
           },
           "children": [
@@ -80,45 +88,53 @@
               "record": {
                 "body": {
                   "accepted": [
-                    "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:clinic-1",
-                    "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:clinic-2"
+                    "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:clinic-1",
+                    "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:clinic-2"
                   ],
                   "actor": "server",
                   "configuration": {
+                    "dimensions": 6,
+                    "model": "mlp",
                     "threshold": 3.0,
                     "weighting": "declared_training_samples"
                   },
-                  "experiment": "scenario75f4edc5fffa4f56a0e8c08f9ede746d",
-                  "hash": "45b8547c891d38e8cf1321143ef81486581e6ab6db822dac6c4acd24ea8afd16",
-                  "id": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:model",
-                  "key": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:model",
+                  "experiment": "scenario5b91b48884414387ab5d8c5b32e4ba16",
+                  "hash": "8ebb0fb89020fbe86e80f75ea4bcf5b78998fc9b1b1f3cb4e1caf45d8d5c2241",
+                  "id": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:model",
+                  "key": "scenario5b91b48884414387ab5d8c5b32e4ba16:model",
                   "kind": "model",
                   "metrics": {
                     "test": {
-                      "accuracy": 0.8625,
-                      "log_loss": 0.6337592005729675
+                      "accuracy": 0.8277777777777777,
+                      "auc": 0.9048039339301476,
+                      "log_loss": 0.45351138710975647,
+                      "sensitivity": 0.9223300970873787,
+                      "specificity": 0.7012987012987013
                     },
                     "validation": {
-                      "accuracy": 0.8958333333333334,
-                      "log_loss": 0.6329248547554016
+                      "accuracy": 0.8555555555555555,
+                      "auc": 0.8958441558441559,
+                      "log_loss": 0.44847625494003296,
+                      "sensitivity": 0.9181818181818182,
+                      "specificity": 0.7571428571428571
                     }
                   },
-                  "parent": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r0:model",
+                  "parent": "scenario5b91b48884414387ab5d8c5b32e4ba16:r0:model",
                   "rejected": {
-                    "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:clinic-3": "distance 4.879458 > seuil 0.291013"
+                    "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:clinic-3": "distance 103.902557 > seuil 8.313123"
                   },
                   "round": 1,
                   "schema": 1,
                   "strategy": "robust",
-                  "timestamp": "2026-12-06T10:15:28.819839+00:00"
+                  "timestamp": "2026-12-22T23:47:44.129954+00:00"
                 },
-                "signature": "03880b9d0e4be77799f3c644f103a7502adba7b299d32530d81be6c465e35a2446a4bd78a9c47910963c92559c4b8d7b77d22dd39c861c6ad843a7babdce9df51c",
-                "author": "0xA2a4E32B9aF014384043Ee36AC5d33E480c06d06",
+                "signature": "2f0d496129d2b6532f94c84a164e6664d22571dcc71a0eeac4890c6685f5c48325221ff812537318574b637bac204675f0ae5f99fd99cdad73abf92fe298d44f1c",
+                "author": "0x7c4cb7540BCdD1cf25CB4E457aC3B7dCBb511473",
                 "receipt": {
-                  "id": "94d5f32902dc206232e812d49045d0df16f85e3d902c803b85dc47446ecc3e82",
-                  "block": 25,
+                  "id": "1448ef52aae565476ff0fb8a85e2591b657ee7c21f0ed4005edd07cb02061a88",
+                  "block": 872,
                   "confirmed": true,
-                  "adapter": "evm-dev-chain"
+                  "adapter": "besu-qbft"
                 }
               },
               "children": [
@@ -127,11 +143,14 @@
                     "body": {
                       "accepted": [],
                       "actor": "server",
-                      "configuration": {},
-                      "experiment": "scenario75f4edc5fffa4f56a0e8c08f9ede746d",
-                      "hash": "53c3712e0420a9459e44226e1d4a828311c565dc444fdc78342a5e281dbb6444",
-                      "id": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r0:model",
-                      "key": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:model",
+                      "configuration": {
+                        "dimensions": 6,
+                        "model": "mlp"
+                      },
+                      "experiment": "scenario5b91b48884414387ab5d8c5b32e4ba16",
+                      "hash": "fef579aee23ba11d319bdbd45216dcffd3414010b26fcd3e4ab6cfc44274cc96",
+                      "id": "scenario5b91b48884414387ab5d8c5b32e4ba16:r0:model",
+                      "key": "scenario5b91b48884414387ab5d8c5b32e4ba16:model",
                       "kind": "model",
                       "metrics": {},
                       "parent": null,
@@ -139,15 +158,15 @@
                       "round": 0,
                       "schema": 1,
                       "strategy": "initial",
-                      "timestamp": "2026-12-06T10:15:12.795359+00:00"
+                      "timestamp": "2026-12-22T23:47:34.627986+00:00"
                     },
-                    "signature": "d8f24abfde551e6d6a5390e009daf1dadb4b50c215c4a45aa87dce17c68770bb2e52ccaec9ef05f4829250a77f611545d28f94d4e3c3998e049a38304a374d171c",
-                    "author": "0xA2a4E32B9aF014384043Ee36AC5d33E480c06d06",
+                    "signature": "3a2ab67de0e7bdc423c32f85f54ac9886ab9842612cb4f2f7990bdb1a274641d050ed0040a99b771a95d9c83c36ef35d34d1a1f078898061ad4db531297d7b831b",
+                    "author": "0x7c4cb7540BCdD1cf25CB4E457aC3B7dCBb511473",
                     "receipt": {
-                      "id": "f273755dcc3830314496b9c3174d9165c08f030359f39145933b6e6d3048c803",
-                      "block": 18,
+                      "id": "bd5919986da33051bad7d00c5d9c0291f279a5e34af6a7cce8619129bf143535",
+                      "block": 863,
                       "confirmed": true,
-                      "adapter": "evm-dev-chain"
+                      "adapter": "besu-qbft"
                     }
                   },
                   "children": []
@@ -156,42 +175,43 @@
                   "record": {
                     "body": {
                       "actor": "clinic-1",
-                      "experiment": "scenario75f4edc5fffa4f56a0e8c08f9ede746d",
-                      "hash": "b6cf241328d0c42bb7bd12ecd9329bbce7dd788af8423f4c351b631b2eddc176",
-                      "id": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:clinic-1",
-                      "key": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:clinic-1",
+                      "experiment": "scenario5b91b48884414387ab5d8c5b32e4ba16",
+                      "hash": "89ed0cfdb7ddb3b3303583da61e87e3bcb1480e5061d04ff8ea5bc26edeceaf3",
+                      "id": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:clinic-1",
+                      "key": "scenario5b91b48884414387ab5d8c5b32e4ba16:clinic-1",
                       "kind": "contribution",
                       "metrics": {
-                        "test_accuracy": 0.9,
-                        "validation_accuracy": 0.6842105263157895
+                        "test_accuracy": 0.8809523809523809,
+                        "validation_accuracy": 0.7619047619047619
                       },
-                      "parent": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r0:model",
+                      "parent": "scenario5b91b48884414387ab5d8c5b32e4ba16:r0:model",
                       "privacy": {
                         "differential_privacy": false,
                         "secure_aggregation": false
                       },
                       "round": 1,
-                      "samples": 57,
+                      "samples": 126,
                       "schema": 1,
-                      "timestamp": "2026-12-06T10:15:25.368493+00:00",
+                      "timestamp": "2026-12-22T23:47:37.661480+00:00",
                       "training": {
                         "cohort_partition": "1/3",
                         "cohort_seed": 42,
                         "dimensions": 6,
                         "epochs": 3,
-                        "lr": 0.15,
+                        "lr": 0.01,
+                        "model": "mlp",
                         "non_iid": true,
                         "partition": "60/20/20",
                         "seed": 43
                       }
                     },
-                    "signature": "cfcbbe7bf7a16592cc2d1082036a6cec64ae3cdbe9a474dd65cc625221f2b718674460994aa4d6395909f45882f2692cf81ae9b5172fe44fff78365664745a661b",
-                    "author": "0x91857B12464Af25b473148c84a36a17A2367652D",
+                    "signature": "79088b557a2dc09b4e043407f2b1ef448fc1f80444040853552cb81ced136cd7367a2a1b82d97353bc5b1ca9ce78787e9d08068d85f5bf278ba6aef7b44eee061b",
+                    "author": "0xD0927eB5E60eAD26a451f6bF3ba87898839DD04e",
                     "receipt": {
-                      "id": "8332af561b4cd7a9bbcf0d87befc1ef9636148435db31315efd2a26d18efd2d8",
-                      "block": 20,
+                      "id": "14bb60167e4235732c8651a5d910bdd884b720a183a5b2e6cd4120dc56bb8ceb",
+                      "block": 867,
                       "confirmed": true,
-                      "adapter": "evm-dev-chain"
+                      "adapter": "besu-qbft"
                     }
                   },
                   "children": []
@@ -200,42 +220,43 @@
                   "record": {
                     "body": {
                       "actor": "clinic-2",
-                      "experiment": "scenario75f4edc5fffa4f56a0e8c08f9ede746d",
-                      "hash": "4fa7c0563b55aa68d9f03cb2261a5ea1f156fa50ee899f141de2b36e329f62f5",
-                      "id": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:clinic-2",
-                      "key": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:clinic-2",
+                      "experiment": "scenario5b91b48884414387ab5d8c5b32e4ba16",
+                      "hash": "8c7d4e2484d776e4675079275c0d5bd991de405c7f3797d551796e7bbb719609",
+                      "id": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:clinic-2",
+                      "key": "scenario5b91b48884414387ab5d8c5b32e4ba16:clinic-2",
                       "kind": "contribution",
                       "metrics": {
-                        "test_accuracy": 0.6153846153846154,
-                        "validation_accuracy": 0.8846153846153846
+                        "test_accuracy": 0.8571428571428571,
+                        "validation_accuracy": 0.7321428571428571
                       },
-                      "parent": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r0:model",
+                      "parent": "scenario5b91b48884414387ab5d8c5b32e4ba16:r0:model",
                       "privacy": {
                         "differential_privacy": false,
                         "secure_aggregation": false
                       },
                       "round": 1,
-                      "samples": 76,
+                      "samples": 168,
                       "schema": 1,
-                      "timestamp": "2026-12-06T10:15:25.366473+00:00",
+                      "timestamp": "2026-12-22T23:47:37.660234+00:00",
                       "training": {
                         "cohort_partition": "2/3",
                         "cohort_seed": 42,
                         "dimensions": 6,
                         "epochs": 3,
-                        "lr": 0.15,
+                        "lr": 0.01,
+                        "model": "mlp",
                         "non_iid": true,
                         "partition": "60/20/20",
                         "seed": 1043
                       }
                     },
-                    "signature": "c456add9e80871e1d3fd2bba39e78c6c58d5a0dbf6e47d5f1d338fc17a439f44443757f5af17860838b4959e251b697a2fa7f3e822b51fb1a5cbf9a36f582b871c",
-                    "author": "0x545d9f74FdDAeD9d72d997Eff4148AB18bd6F1fb",
+                    "signature": "66374f3fba9b69be0e6e13de047dfd5bb01f00b77dd80e437326b763a240ffdd45a331b377532fa6e73668df50958fe47e01e64a01bb39c417a9bd949631d83e1b",
+                    "author": "0x8348c004EeF146542e93B2eE6c55D9e4d5a85513",
                     "receipt": {
-                      "id": "8b559556d96250f124b145c1b028cb5beedec3ab2d3e81905cf91c67ee5a4fd6",
-                      "block": 22,
+                      "id": "2978342c2dae2c68a4338c2b16437f4762fc2dbd691e57d1aaa5754a6fdb6851",
+                      "block": 869,
                       "confirmed": true,
-                      "adapter": "evm-dev-chain"
+                      "adapter": "besu-qbft"
                     }
                   },
                   "children": []
@@ -244,42 +265,43 @@
                   "record": {
                     "body": {
                       "actor": "clinic-3",
-                      "experiment": "scenario75f4edc5fffa4f56a0e8c08f9ede746d",
-                      "hash": "99b0ec6401a65287e22466c362d118dbf699536ef521b7f1b7d2eedf48368083",
-                      "id": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:clinic-3",
-                      "key": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:clinic-3",
+                      "experiment": "scenario5b91b48884414387ab5d8c5b32e4ba16",
+                      "hash": "c44b63c4e0111a5f00ef507b8e538acbfd835c2c3f8145b82fad8767d6a6dad7",
+                      "id": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:clinic-3",
+                      "key": "scenario5b91b48884414387ab5d8c5b32e4ba16:clinic-3",
                       "kind": "contribution",
                       "metrics": {
-                        "test_accuracy": 0.84375,
-                        "validation_accuracy": 0.9375
+                        "test_accuracy": 0.8571428571428571,
+                        "validation_accuracy": 0.7571428571428571
                       },
-                      "parent": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r0:model",
+                      "parent": "scenario5b91b48884414387ab5d8c5b32e4ba16:r0:model",
                       "privacy": {
                         "differential_privacy": false,
                         "secure_aggregation": false
                       },
                       "round": 1,
-                      "samples": 96,
+                      "samples": 210,
                       "schema": 1,
-                      "timestamp": "2026-12-06T10:15:25.437105+00:00",
+                      "timestamp": "2026-12-22T23:47:37.643566+00:00",
                       "training": {
                         "cohort_partition": "3/3",
                         "cohort_seed": 42,
                         "dimensions": 6,
                         "epochs": 3,
-                        "lr": 0.15,
+                        "lr": 0.01,
+                        "model": "mlp",
                         "non_iid": true,
                         "partition": "60/20/20",
                         "seed": 2043
                       }
                     },
-                    "signature": "f847e1c77dc22ea9cbbc6a1732b89c6735d83584b1ec1201714b260357a3f06037f30d02b38f43dadb85b562f4c18636fbb0a433fa0efbd564ffa0a4246155681b",
-                    "author": "0x04d67b6125f583265E61771c09552bc1cb0D4bb8",
+                    "signature": "05464f1228e065a128b6333ff4b1cf2413a86ddc768d996939bb3e44ce4516773117a028952a3382d049aa37d66cb3ee9f607367c70a9f170306fbfc0d3bcba41b",
+                    "author": "0x041585Ddca8bB723FfCCB15563c102121eD74373",
                     "receipt": {
-                      "id": "e02848e2bcd3fb181f399f86359a9b4e6251d696d9a2272eb22166f6a5b88c51",
-                      "block": 24,
+                      "id": "b08e8fd7abfade42a42af965b85603b23d65d7395f17c21ee34a91c9f0566a91",
+                      "block": 871,
                       "confirmed": true,
-                      "adapter": "evm-dev-chain"
+                      "adapter": "besu-qbft"
                     }
                   },
                   "children": []
@@ -290,42 +312,43 @@
               "record": {
                 "body": {
                   "actor": "clinic-1",
-                  "experiment": "scenario75f4edc5fffa4f56a0e8c08f9ede746d",
-                  "hash": "6ac3741a4757c72d002ca6155af3af1db494f0db48cc26ff736c8599cb438c2e",
-                  "id": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r2:clinic-1",
-                  "key": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:clinic-1",
+                  "experiment": "scenario5b91b48884414387ab5d8c5b32e4ba16",
+                  "hash": "4df552a0bbfd6889a007f8ab2bfbbdf39d1fdadd55c9890887102d6c02374dfd",
+                  "id": "scenario5b91b48884414387ab5d8c5b32e4ba16:r2:clinic-1",
+                  "key": "scenario5b91b48884414387ab5d8c5b32e4ba16:clinic-1",
                   "kind": "contribution",
                   "metrics": {
-                    "test_accuracy": 0.9,
-                    "validation_accuracy": 0.7368421052631579
+                    "test_accuracy": 0.8333333333333334,
+                    "validation_accuracy": 0.8809523809523809
                   },
-                  "parent": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:model",
+                  "parent": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:model",
                   "privacy": {
                     "differential_privacy": false,
                     "secure_aggregation": false
                   },
                   "round": 2,
-                  "samples": 57,
+                  "samples": 126,
                   "schema": 1,
-                  "timestamp": "2026-12-06T10:15:41.730248+00:00",
+                  "timestamp": "2026-12-22T23:47:46.640313+00:00",
                   "training": {
                     "cohort_partition": "1/3",
                     "cohort_seed": 42,
                     "dimensions": 6,
                     "epochs": 3,
-                    "lr": 0.15,
+                    "lr": 0.01,
+                    "model": "mlp",
                     "non_iid": true,
                     "partition": "60/20/20",
                     "seed": 44
                   }
                 },
-                "signature": "ea1ce0083c9b8b886a7ed428e8fdc6828d4e7f380de716e26ab77db795146fe8588ecc3028c8e8531dcdb10d01f155679911b63d81e57dd5d906a6e1acafcd411c",
-                "author": "0x91857B12464Af25b473148c84a36a17A2367652D",
+                "signature": "fc591f1461da83d47cb8e2d927c0105076d0d650d4a3f0406f138f12b32adb1f10a747bbef12a942a19a5a7a63b889ff05afbd0e8c65a8f4cea48a1cdd25e6d01b",
+                "author": "0xD0927eB5E60eAD26a451f6bF3ba87898839DD04e",
                 "receipt": {
-                  "id": "10076632f9501af93eca2fcea1fc12011ae507c8531f39be8c41b361356dda84",
-                  "block": 26,
+                  "id": "19186eefc28e30fbeeac282dd4d3a0c50ce8b5a651a262ef466f298c790fe50d",
+                  "block": 875,
                   "confirmed": true,
-                  "adapter": "evm-dev-chain"
+                  "adapter": "besu-qbft"
                 }
               },
               "children": []
@@ -334,42 +357,43 @@
               "record": {
                 "body": {
                   "actor": "clinic-2",
-                  "experiment": "scenario75f4edc5fffa4f56a0e8c08f9ede746d",
-                  "hash": "ae7ebcd789b93150c26b7ef73a347bb3b5f3dd6671973fe88d08b884a00ec478",
-                  "id": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r2:clinic-2",
-                  "key": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:clinic-2",
+                  "experiment": "scenario5b91b48884414387ab5d8c5b32e4ba16",
+                  "hash": "0583c704f0b8d584cb0d0142309899b3ae70606adb65263fb0f5284c283283d4",
+                  "id": "scenario5b91b48884414387ab5d8c5b32e4ba16:r2:clinic-2",
+                  "key": "scenario5b91b48884414387ab5d8c5b32e4ba16:clinic-2",
                   "kind": "contribution",
                   "metrics": {
-                    "test_accuracy": 0.8076923076923077,
-                    "validation_accuracy": 0.8461538461538461
+                    "test_accuracy": 0.8928571428571429,
+                    "validation_accuracy": 0.75
                   },
-                  "parent": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:model",
+                  "parent": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:model",
                   "privacy": {
                     "differential_privacy": false,
                     "secure_aggregation": false
                   },
                   "round": 2,
-                  "samples": 76,
+                  "samples": 168,
                   "schema": 1,
-                  "timestamp": "2026-12-06T10:15:41.728036+00:00",
+                  "timestamp": "2026-12-22T23:47:46.683561+00:00",
                   "training": {
                     "cohort_partition": "2/3",
                     "cohort_seed": 42,
                     "dimensions": 6,
                     "epochs": 3,
-                    "lr": 0.15,
+                    "lr": 0.01,
+                    "model": "mlp",
                     "non_iid": true,
                     "partition": "60/20/20",
                     "seed": 1044
                   }
                 },
-                "signature": "b46447942fff0221c2bcc4fabcc968b4c35c673e777f634f6440144f8007d588500cdc3f8abc668018a0bc650b70f3b8566a2793e60958716437134911b09dc71c",
-                "author": "0x545d9f74FdDAeD9d72d997Eff4148AB18bd6F1fb",
+                "signature": "f4243b19191d31ecf11ec626c520cac6faed12b3cc36ad8dfa7d9f6c081c3fac675a0f4b4ec1922f95def7176aabade48fa97a9a93071352886fa4ee4a3bd9ca1b",
+                "author": "0x8348c004EeF146542e93B2eE6c55D9e4d5a85513",
                 "receipt": {
-                  "id": "4ddbdb5eaa73d7307cc70d088b48482dd1dd418183c483a4fa8560a7c35b72c9",
-                  "block": 27,
+                  "id": "2bcdfe557ce45d25b8151e73c6644b5f6697fd1aaddb214396a5f067cc5f98d2",
+                  "block": 876,
                   "confirmed": true,
-                  "adapter": "evm-dev-chain"
+                  "adapter": "besu-qbft"
                 }
               },
               "children": []
@@ -378,42 +402,43 @@
               "record": {
                 "body": {
                   "actor": "clinic-3",
-                  "experiment": "scenario75f4edc5fffa4f56a0e8c08f9ede746d",
-                  "hash": "eb6512e72346a0d73c79f23b808e974dbdae94b525c5e3ba7b0f114fa13a5e3c",
-                  "id": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r2:clinic-3",
-                  "key": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:clinic-3",
+                  "experiment": "scenario5b91b48884414387ab5d8c5b32e4ba16",
+                  "hash": "3e6406f34738bce0f4bd2ac8b0fabd459a8a262690f8c0bbd42590be2ca95bcb",
+                  "id": "scenario5b91b48884414387ab5d8c5b32e4ba16:r2:clinic-3",
+                  "key": "scenario5b91b48884414387ab5d8c5b32e4ba16:clinic-3",
                   "kind": "contribution",
                   "metrics": {
-                    "test_accuracy": 0.84375,
-                    "validation_accuracy": 0.9375
+                    "test_accuracy": 0.8857142857142857,
+                    "validation_accuracy": 0.7857142857142857
                   },
-                  "parent": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:model",
+                  "parent": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:model",
                   "privacy": {
                     "differential_privacy": false,
                     "secure_aggregation": false
                   },
                   "round": 2,
-                  "samples": 96,
+                  "samples": 210,
                   "schema": 1,
-                  "timestamp": "2026-12-06T10:15:41.721289+00:00",
+                  "timestamp": "2026-12-22T23:47:46.648444+00:00",
                   "training": {
                     "cohort_partition": "3/3",
                     "cohort_seed": 42,
                     "dimensions": 6,
                     "epochs": 3,
-                    "lr": 0.15,
+                    "lr": 0.01,
+                    "model": "mlp",
                     "non_iid": true,
                     "partition": "60/20/20",
                     "seed": 2044
                   }
                 },
-                "signature": "6dd261b66011622cec4fbf4ae67d40872ab6fa182bf9be914e58b8cb6196fee6228c0757afb9d717b01a597c84df8fcef848c53840c211568bccfd89eab055791c",
-                "author": "0x04d67b6125f583265E61771c09552bc1cb0D4bb8",
+                "signature": "c2b93211c46be38bbfd161afda20d8b5c8c6b48db86661b1539b160744484f5f26d7928927392ac69e0b199aaee74242ae80bf897fa6c45b3b52ad6c68dff78c1c",
+                "author": "0x041585Ddca8bB723FfCCB15563c102121eD74373",
                 "receipt": {
-                  "id": "1da0db0924c13aef5d5d1173bd8ca5da9d7c0acdfb8d855eea93039af8d90eca",
-                  "block": 28,
+                  "id": "dcaf2d1d44deb19e9dc9a3bd99ea3bd17c1b40ef8b85854245426870bafde8c4",
+                  "block": 877,
                   "confirmed": true,
-                  "adapter": "evm-dev-chain"
+                  "adapter": "besu-qbft"
                 }
               },
               "children": []
@@ -426,8 +451,8 @@
   "B": {
     "state": "tampered",
     "valid": false,
-    "actual_hash": "1f0cc26177d92d9795c418b13ae3b61915d104d02c0cab06073c96e0160569ee",
-    "anchored_hash": "28364ae8630e745dd6fa2f5b0b693410d999c8acd76430cf91f316e7ee777d2c"
+    "actual_hash": "53001cf1ef5c91bffc80180798227ee62498bf0a82e9f84cea5b403689c78e82",
+    "anchored_hash": "3c056120cb9ee8a0d8d58d3820b8b8be249cd5cdcfb5c7a19006983efbc9ac89"
   },
   "C": {
     "refused": true,
@@ -435,26 +460,28 @@
   },
   "D": {
     "same_update_hashes": [
-      "b6cf241328d0c42bb7bd12ecd9329bbce7dd788af8423f4c351b631b2eddc176",
-      "4fa7c0563b55aa68d9f03cb2261a5ea1f156fa50ee899f141de2b36e329f62f5",
-      "99b0ec6401a65287e22466c362d118dbf699536ef521b7f1b7d2eedf48368083"
+      "89ed0cfdb7ddb3b3303583da61e87e3bcb1480e5061d04ff8ea5bc26edeceaf3",
+      "8c7d4e2484d776e4675079275c0d5bd991de405c7f3797d551796e7bbb719609",
+      "c44b63c4e0111a5f00ef507b8e538acbfd835c2c3f8145b82fad8767d6a6dad7"
     ],
     "robust_rejected": {
-      "2": "distance 4.879458 > seuil 0.291013"
+      "2": "distance 103.902557 > seuil 8.313123"
     },
     "fedavg_accepted": [
       0,
       1,
       2
     ],
-    "robust_model": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:model",
-    "fedavg_model": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:fedavg-replay"
+    "robust_model": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:model",
+    "fedavg_model": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:fedavg-replay",
+    "robust_auc": 0.9048039339301476,
+    "fedavg_auc": 0.19732694489976044
   },
   "E": {
     "pending_survived_restart": [
-      "outagec04fef17ae9e41de92ec64c24f2a25af:r1:clinic-1",
-      "outagec04fef17ae9e41de92ec64c24f2a25af:r1:clinic-2",
-      "outagec04fef17ae9e41de92ec64c24f2a25af:r1:clinic-3"
+      "outagef558276d1133467c8427eaa1f8ee3bcd:r1:clinic-1",
+      "outagef558276d1133467c8427eaa1f8ee3bcd:r1:clinic-2",
+      "outagef558276d1133467c8427eaa1f8ee3bcd:r1:clinic-3"
     ],
     "records_after_replay": 6,
     "no_duplicates": true,
@@ -462,27 +489,27 @@
       "record": {
         "body": {
           "actor": "clinic-1",
-          "case": "895d4d7d6cae4913bd292028a2ea07cf",
-          "experiment": "outagec04fef17ae9e41de92ec64c24f2a25af",
-          "explanation_hash": "7ae744cfc093dae14f023ad010cc255c4edff750d0dd48f2b83b04cfabf32122",
-          "hash": "6f16debd239bd0c1d2e0bfbf78f12a3bf3d7946147348715266de947cc9f0ea0",
-          "id": "ab8a13dadb064f06b7f7ea174ae15a52",
-          "key": "case:895d4d7d6cae4913bd292028a2ea07cf",
+          "case": "f1898709f0e44824b3aa8f5ed58cf626",
+          "experiment": "outagef558276d1133467c8427eaa1f8ee3bcd",
+          "explanation_hash": "da29db92a166007c5b0951295aee072568dab7fd1bd603ae2c0785a5e6897c2b",
+          "hash": "62aecb87e116939cbe42cc0ba0806047b8d64f4dd2adfe41e484a1688316c4ea",
+          "id": "f4524709ac044d61a6f9cac052a518ac",
+          "key": "case:f1898709f0e44824b3aa8f5ed58cf626",
           "kind": "decision",
-          "model": "outagec04fef17ae9e41de92ec64c24f2a25af:r1:model",
-          "probability": 0.5007819649790939,
+          "model": "outagef558276d1133467c8427eaa1f8ee3bcd:r1:model",
+          "probability": 0.6356284521424889,
           "round": 1,
           "schema": 1,
-          "timestamp": "2026-12-06T10:16:00.083483+00:00",
+          "timestamp": "2026-12-22T23:48:06.132188+00:00",
           "validation": "educational_simulation"
         },
-        "signature": "f30b13234309ec24241074b9bf60886ad20c08d8fdfcc210da1e97643dfb84d3722dbda9c92d49b41c1fbc17afc091f343774f0a4e520fd5d0b8aec0ea1e87dd1c",
-        "author": "0xb7677998c860D3a0Ea688E27DBe8990A53ec309f",
+        "signature": "e66a9a2071684b2c4fe64f8ed570951c1b3425408358ba88adc6ffd3b1939bc21e784e11f4e66cb08600011f84154f309addd2fc2c2e1b4f972cddc39a5d93421c",
+        "author": "0x6c0bfEB624101D4b178b55687A1A390BC717eBB4",
         "receipt": {
-          "id": "a349d7b8879de953d95f1ca68d8ab590fc7c98acec7d37ddc0830afb7608e80a",
-          "block": 42,
+          "id": "75e26f10b340e7d3a8933223f6c7cf66648dbe4669f7204ed46bf06dd025514b",
+          "block": 894,
           "confirmed": true,
-          "adapter": "evm-dev-chain"
+          "adapter": "besu-qbft"
         }
       },
       "children": [
@@ -490,44 +517,52 @@
           "record": {
             "body": {
               "accepted": [
-                "outagec04fef17ae9e41de92ec64c24f2a25af:r1:clinic-1",
-                "outagec04fef17ae9e41de92ec64c24f2a25af:r1:clinic-2",
-                "outagec04fef17ae9e41de92ec64c24f2a25af:r1:clinic-3"
+                "outagef558276d1133467c8427eaa1f8ee3bcd:r1:clinic-1",
+                "outagef558276d1133467c8427eaa1f8ee3bcd:r1:clinic-2",
+                "outagef558276d1133467c8427eaa1f8ee3bcd:r1:clinic-3"
               ],
               "actor": "server",
               "configuration": {
+                "dimensions": 6,
+                "model": "mlp",
                 "threshold": 3.0,
                 "weighting": "declared_training_samples"
               },
-              "experiment": "outagec04fef17ae9e41de92ec64c24f2a25af",
-              "hash": "6f16debd239bd0c1d2e0bfbf78f12a3bf3d7946147348715266de947cc9f0ea0",
-              "id": "outagec04fef17ae9e41de92ec64c24f2a25af:r1:model",
-              "key": "outagec04fef17ae9e41de92ec64c24f2a25af:model",
+              "experiment": "outagef558276d1133467c8427eaa1f8ee3bcd",
+              "hash": "62aecb87e116939cbe42cc0ba0806047b8d64f4dd2adfe41e484a1688316c4ea",
+              "id": "outagef558276d1133467c8427eaa1f8ee3bcd:r1:model",
+              "key": "outagef558276d1133467c8427eaa1f8ee3bcd:model",
               "kind": "model",
               "metrics": {
                 "test": {
-                  "accuracy": 0.8875,
-                  "log_loss": 0.6528281569480896
+                  "accuracy": 0.8,
+                  "auc": 0.8924473584667759,
+                  "log_loss": 0.4999532103538513,
+                  "sensitivity": 0.883495145631068,
+                  "specificity": 0.6883116883116883
                 },
                 "validation": {
-                  "accuracy": 0.8833333333333333,
-                  "log_loss": 0.6536480188369751
+                  "accuracy": 0.8555555555555555,
+                  "auc": 0.9024675324675324,
+                  "log_loss": 0.48774224519729614,
+                  "sensitivity": 0.9181818181818182,
+                  "specificity": 0.7571428571428571
                 }
               },
-              "parent": "outagec04fef17ae9e41de92ec64c24f2a25af:r0:model",
+              "parent": "outagef558276d1133467c8427eaa1f8ee3bcd:r0:model",
               "rejected": {},
               "round": 1,
               "schema": 1,
               "strategy": "robust",
-              "timestamp": "2026-12-06T10:15:59.801894+00:00"
+              "timestamp": "2026-12-22T23:48:05.128085+00:00"
             },
-            "signature": "303c4969df57090ab58418312656591ee4c25c7df81b7ab96c1c1140835a68c42fdea7e99ef10d4385d0c6123660b92aaea1cbad09a0d1bf6ac8f4eff7b136e31c",
-            "author": "0xe02f0F499341221309f416bB28E5c703C306fB4A",
+            "signature": "a50d0ea6408effec2de9a87a34f6cd1ff443152453ccf76b50f535c54b9d9d5c0e7532b28f442f883caa87fdb044f5b2a67ca4f2af99331c4c9672b9727252e81c",
+            "author": "0x528f42D42cD9bd26d8A85306fa2A9B14bA57D60c",
             "receipt": {
-              "id": "a5b1b6a163a41c4e5b43ecd99fe9e2a348556954640870a2b01df432cc1d5acd",
-              "block": 41,
+              "id": "20d4fc379c7174e14bfa1274ab13abf1fee8e2984402206370f1e625b0105ba5",
+              "block": 893,
               "confirmed": true,
-              "adapter": "evm-dev-chain"
+              "adapter": "besu-qbft"
             }
           },
           "children": [
@@ -536,11 +571,14 @@
                 "body": {
                   "accepted": [],
                   "actor": "server",
-                  "configuration": {},
-                  "experiment": "outagec04fef17ae9e41de92ec64c24f2a25af",
-                  "hash": "53c3712e0420a9459e44226e1d4a828311c565dc444fdc78342a5e281dbb6444",
-                  "id": "outagec04fef17ae9e41de92ec64c24f2a25af:r0:model",
-                  "key": "outagec04fef17ae9e41de92ec64c24f2a25af:model",
+                  "configuration": {
+                    "dimensions": 6,
+                    "model": "mlp"
+                  },
+                  "experiment": "outagef558276d1133467c8427eaa1f8ee3bcd",
+                  "hash": "fef579aee23ba11d319bdbd45216dcffd3414010b26fcd3e4ab6cfc44274cc96",
+                  "id": "outagef558276d1133467c8427eaa1f8ee3bcd:r0:model",
+                  "key": "outagef558276d1133467c8427eaa1f8ee3bcd:model",
                   "kind": "model",
                   "metrics": {},
                   "parent": null,
@@ -548,15 +586,15 @@
                   "round": 0,
                   "schema": 1,
                   "strategy": "initial",
-                  "timestamp": "2026-12-06T10:15:46.223769+00:00"
+                  "timestamp": "2026-12-22T23:47:55.187300+00:00"
                 },
-                "signature": "1fc32affe03aa28de50e8df1036dc30328a488e2aa4fa5f9db8f8a3d75e130c5166c8ccc788d6331d8a24815a69d5e46b0035d824c68ed1e312ac49ff5b845681c",
-                "author": "0xe02f0F499341221309f416bB28E5c703C306fB4A",
+                "signature": "d7f12d02ac4bc605ed35a5235a8230a7ab3c73ea77160e19188f1c8ba51d8aa74eb9ade8f1686d4d3490de7e68bed8ccb2ab4e3894263c2839155844244d99a61b",
+                "author": "0x528f42D42cD9bd26d8A85306fa2A9B14bA57D60c",
                 "receipt": {
-                  "id": "1eae83a4465d18e741a4e2ada4024336039048f0e842fd0cc7584adf2074ec09",
-                  "block": 34,
+                  "id": "6866fae263f58a98e3e40fbcd9b56a8ade0dd0dde8bd2c2cf5d4afc85773d27c",
+                  "block": 884,
                   "confirmed": true,
-                  "adapter": "evm-dev-chain"
+                  "adapter": "besu-qbft"
                 }
               },
               "children": []
@@ -565,42 +603,43 @@
               "record": {
                 "body": {
                   "actor": "clinic-1",
-                  "experiment": "outagec04fef17ae9e41de92ec64c24f2a25af",
-                  "hash": "b77d2803b7f4c6e066e522832c851490c33dd5247f1a06faffa1ac9486fc1b4a",
-                  "id": "outagec04fef17ae9e41de92ec64c24f2a25af:r1:clinic-1",
-                  "key": "outagec04fef17ae9e41de92ec64c24f2a25af:clinic-1",
+                  "experiment": "outagef558276d1133467c8427eaa1f8ee3bcd",
+                  "hash": "8da1f29a6841af57ddd49cad12de5b4b1110d1d14fe991e6297daeadfe1cb3ca",
+                  "id": "outagef558276d1133467c8427eaa1f8ee3bcd:r1:clinic-1",
+                  "key": "outagef558276d1133467c8427eaa1f8ee3bcd:clinic-1",
                   "kind": "contribution",
                   "metrics": {
-                    "test_accuracy": 0.9,
-                    "validation_accuracy": 0.6842105263157895
+                    "test_accuracy": 0.7857142857142857,
+                    "validation_accuracy": 0.7857142857142857
                   },
-                  "parent": "outagec04fef17ae9e41de92ec64c24f2a25af:r0:model",
+                  "parent": "outagef558276d1133467c8427eaa1f8ee3bcd:r0:model",
                   "privacy": {
                     "differential_privacy": false,
                     "secure_aggregation": false
                   },
                   "round": 1,
-                  "samples": 57,
+                  "samples": 126,
                   "schema": 1,
-                  "timestamp": "2026-12-06T10:15:57.078890+00:00",
+                  "timestamp": "2026-12-22T23:47:58.597633+00:00",
                   "training": {
                     "cohort_partition": "1/3",
                     "cohort_seed": 42,
                     "dimensions": 6,
                     "epochs": 2,
-                    "lr": 0.15,
+                    "lr": 0.01,
+                    "model": "mlp",
                     "non_iid": true,
                     "partition": "60/20/20",
                     "seed": 43
                   }
                 },
-                "signature": "a1488073f4473bf609b2be275039badef144eb0e8a1f7d0b7c873e37ef1b256a3533089f9f56699854f4b284d00f0c4b5bbe321a46f8dd24f2aa94d0db956b991b",
-                "author": "0xb7677998c860D3a0Ea688E27DBe8990A53ec309f",
+                "signature": "38d093a5ce452209a0b196eda84fb909538ed6e499b83f20b3af4b0b0abc6f9b06e8ee31be2431e97be1f12831cb8bfee8e37e3eaf78bcbc502560712fce32a31c",
+                "author": "0x6c0bfEB624101D4b178b55687A1A390BC717eBB4",
                 "receipt": {
-                  "id": "e97729376b8e986b072b8bca053e9d77fa9dffff4662b35c70cf3f39a7c234c8",
-                  "block": 36,
+                  "id": "311909f436c3dc33df41267758a9de32b649f5cfc271bd04efb382317109d615",
+                  "block": 888,
                   "confirmed": true,
-                  "adapter": "evm-dev-chain"
+                  "adapter": "besu-qbft"
                 }
               },
               "children": []
@@ -609,42 +648,43 @@
               "record": {
                 "body": {
                   "actor": "clinic-2",
-                  "experiment": "outagec04fef17ae9e41de92ec64c24f2a25af",
-                  "hash": "339172e7ab88ad9dfe8bc4dc896f24d7408ca6db4c94d64c988cdccd42dd82d4",
-                  "id": "outagec04fef17ae9e41de92ec64c24f2a25af:r1:clinic-2",
-                  "key": "outagec04fef17ae9e41de92ec64c24f2a25af:clinic-2",
+                  "experiment": "outagef558276d1133467c8427eaa1f8ee3bcd",
+                  "hash": "2305718dc4d6177f3467d0a8f485940b1b6449a62c63f01374667a338ac44d83",
+                  "id": "outagef558276d1133467c8427eaa1f8ee3bcd:r1:clinic-2",
+                  "key": "outagef558276d1133467c8427eaa1f8ee3bcd:clinic-2",
                   "kind": "contribution",
                   "metrics": {
-                    "test_accuracy": 0.6153846153846154,
-                    "validation_accuracy": 0.8846153846153846
+                    "test_accuracy": 0.8571428571428571,
+                    "validation_accuracy": 0.7321428571428571
                   },
-                  "parent": "outagec04fef17ae9e41de92ec64c24f2a25af:r0:model",
+                  "parent": "outagef558276d1133467c8427eaa1f8ee3bcd:r0:model",
                   "privacy": {
                     "differential_privacy": false,
                     "secure_aggregation": false
                   },
                   "round": 1,
-                  "samples": 76,
+                  "samples": 168,
                   "schema": 1,
-                  "timestamp": "2026-12-06T10:15:57.185588+00:00",
+                  "timestamp": "2026-12-22T23:47:58.616086+00:00",
                   "training": {
                     "cohort_partition": "2/3",
                     "cohort_seed": 42,
                     "dimensions": 6,
                     "epochs": 2,
-                    "lr": 0.15,
+                    "lr": 0.01,
+                    "model": "mlp",
                     "non_iid": true,
                     "partition": "60/20/20",
                     "seed": 1043
                   }
                 },
-                "signature": "f9a9639aad991a6bc00a1eeba12ef2427898e34e7087076cbf96a7ea1bc5134c02efdbf67bd75d9a22e619d3b8e261e45855ec1c3b9cb4b6b829faca51ddb99f1c",
-                "author": "0xF81Ac6899Ac546b6Aa31303AD0919622b72ABcB3",
+                "signature": "279ce00d58e7d2ad65a983cc3ad1a5318623ccbbbe851143479f34ae030ee53c326e54a6fb2ec8de86d46fa7dbd844b221d77be295ee8d2b10357a743f0aefa61c",
+                "author": "0xd0bD4F300c39c66b42162468141c3b7250d797e1",
                 "receipt": {
-                  "id": "f625d38dc3f0bdddc2cf4b3a1515cb313b2649ff6eebdc920d413324e2e45774",
-                  "block": 38,
+                  "id": "c4be4c68f740ceea86abbd014a9f1b8428f3416615b944eda0775be3477bf0fb",
+                  "block": 890,
                   "confirmed": true,
-                  "adapter": "evm-dev-chain"
+                  "adapter": "besu-qbft"
                 }
               },
               "children": []
@@ -653,42 +693,43 @@
               "record": {
                 "body": {
                   "actor": "clinic-3",
-                  "experiment": "outagec04fef17ae9e41de92ec64c24f2a25af",
-                  "hash": "39ab5a88b044c1535c5878c95f17de5ba91175f6269121da75b5870b3afa944d",
-                  "id": "outagec04fef17ae9e41de92ec64c24f2a25af:r1:clinic-3",
-                  "key": "outagec04fef17ae9e41de92ec64c24f2a25af:clinic-3",
+                  "experiment": "outagef558276d1133467c8427eaa1f8ee3bcd",
+                  "hash": "3907e3b50a938ea3089adecc06ccf911d5c11eaba057fb2eef9cc801c2c340d8",
+                  "id": "outagef558276d1133467c8427eaa1f8ee3bcd:r1:clinic-3",
+                  "key": "outagef558276d1133467c8427eaa1f8ee3bcd:clinic-3",
                   "kind": "contribution",
                   "metrics": {
-                    "test_accuracy": 0.84375,
-                    "validation_accuracy": 0.9375
+                    "test_accuracy": 0.8714285714285714,
+                    "validation_accuracy": 0.7714285714285715
                   },
-                  "parent": "outagec04fef17ae9e41de92ec64c24f2a25af:r0:model",
+                  "parent": "outagef558276d1133467c8427eaa1f8ee3bcd:r0:model",
                   "privacy": {
                     "differential_privacy": false,
                     "secure_aggregation": false
                   },
                   "round": 1,
-                  "samples": 96,
+                  "samples": 210,
                   "schema": 1,
-                  "timestamp": "2026-12-06T10:15:57.081885+00:00",
+                  "timestamp": "2026-12-22T23:47:58.626797+00:00",
                   "training": {
                     "cohort_partition": "3/3",
                     "cohort_seed": 42,
                     "dimensions": 6,
                     "epochs": 2,
-                    "lr": 0.15,
+                    "lr": 0.01,
+                    "model": "mlp",
                     "non_iid": true,
                     "partition": "60/20/20",
                     "seed": 2043
                   }
                 },
-                "signature": "0355b2d3328ff6598fd8f1ae340a84218b3f2a3f26122226be4015f63e304f1146fc74006ecf1680934cbfdbe2f5563676ae27a2e85021c11a28300522ff70801c",
-                "author": "0x5e71FE0a2db1E07B679634512D06B6C1Fa2075C8",
+                "signature": "db64698ae82ade7d0aae7b62cc81a3904336e67bb3a804e4c11f1e6c55b1cbe4519b98c769cc1ca606b7eba637eea74872eae5f1589e977c5fdb85e86e5287221c",
+                "author": "0x6DB480401186d5111df3027473ac9FB63Af01591",
                 "receipt": {
-                  "id": "82e1321850642811773bc9dd881761da4fece15f93677d766aa115b955e6d391",
-                  "block": 40,
+                  "id": "d8dd9d52473ff0dc14d2ad3dc1dedbbe7d8393c484850b545282cbbc86f4ac18",
+                  "block": 892,
                   "confirmed": true,
-                  "adapter": "evm-dev-chain"
+                  "adapter": "besu-qbft"
                 }
               },
               "children": []
@@ -698,105 +739,126 @@
       ]
     }
   },
+  "F": {
+    "one_validator_down": {
+      "round": "complete",
+      "endpoint": "http://127.0.0.1:8546"
+    },
+    "two_validators_down": {
+      "decision": "pending",
+      "predictions_refused": true
+    },
+    "recovery_seconds": 41.0,
+    "records_after_recovery": 6,
+    "no_duplicates": true
+  },
   "evm": {
     "chain_id": 1337,
-    "contract": "0x7a09F83965Dc1726c256CBfe1073f10Fb26c0058",
+    "block": 906,
+    "contract": "0x061fe61C044A4EAAe68f205B27b4D535BEA4FF99",
+    "validators": [
+      "0x4de9cb358dc79ef4c9dcc1a5926bc7b326d00eac",
+      "0x5e1be6a60651588589dcda53f76ef0b01c76c4c9",
+      "0x8db48dcbebcad4ce0bf58635b9f759c03ca0ff17",
+      "0xc40c8ef7fe2a948f500e308a24290bd5e2a08871"
+    ],
+    "connected": 4,
     "transactions": [
       {
-        "record": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r0:model",
+        "record": "scenario5b91b48884414387ab5d8c5b32e4ba16:r0:model",
         "kind": "model",
         "round": 0,
-        "tx": "f273755dcc3830314496b9c3174d9165c08f030359f39145933b6e6d3048c803",
-        "block": 18,
-        "gas_used": 678649
+        "tx": "bd5919986da33051bad7d00c5d9c0291f279a5e34af6a7cce8619129bf143535",
+        "block": 863,
+        "gas_used": 701227
       },
       {
-        "record": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:clinic-1",
+        "record": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:clinic-1",
         "kind": "contribution",
         "round": 1,
-        "tx": "8332af561b4cd7a9bbcf0d87befc1ef9636148435db31315efd2a26d18efd2d8",
-        "block": 20,
-        "gas_used": 909970
+        "tx": "14bb60167e4235732c8651a5d910bdd884b720a183a5b2e6cd4120dc56bb8ceb",
+        "block": 867,
+        "gas_used": 932594
       },
       {
-        "record": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:clinic-2",
+        "record": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:clinic-2",
         "kind": "contribution",
         "round": 1,
-        "tx": "8b559556d96250f124b145c1b028cb5beedec3ab2d3e81905cf91c67ee5a4fd6",
-        "block": 22,
-        "gas_used": 910208
+        "tx": "2978342c2dae2c68a4338c2b16437f4762fc2dbd691e57d1aaa5754a6fdb6851",
+        "block": 869,
+        "gas_used": 932606
       },
       {
-        "record": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:clinic-3",
+        "record": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:clinic-3",
         "kind": "contribution",
         "round": 1,
-        "tx": "e02848e2bcd3fb181f399f86359a9b4e6251d696d9a2272eb22166f6a5b88c51",
-        "block": 24,
-        "gas_used": 909886
+        "tx": "b08e8fd7abfade42a42af965b85603b23d65d7395f17c21ee34a91c9f0566a91",
+        "block": 871,
+        "gas_used": 932606
       },
       {
-        "record": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:model",
+        "record": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:model",
         "kind": "model",
         "round": 1,
-        "tx": "94d5f32902dc206232e812d49045d0df16f85e3d902c803b85dc47446ecc3e82",
-        "block": 25,
-        "gas_used": 1126696
+        "tx": "1448ef52aae565476ff0fb8a85e2591b657ee7c21f0ed4005edd07cb02061a88",
+        "block": 872,
+        "gas_used": 1285642
       },
       {
-        "record": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r2:clinic-1",
+        "record": "scenario5b91b48884414387ab5d8c5b32e4ba16:r2:clinic-1",
         "kind": "contribution",
         "round": 2,
-        "tx": "10076632f9501af93eca2fcea1fc12011ae507c8531f39be8c41b361356dda84",
-        "block": 26,
-        "gas_used": 892880
+        "tx": "19186eefc28e30fbeeac282dd4d3a0c50ce8b5a651a262ef466f298c790fe50d",
+        "block": 875,
+        "gas_used": 915494
       },
       {
-        "record": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r2:clinic-2",
+        "record": "scenario5b91b48884414387ab5d8c5b32e4ba16:r2:clinic-2",
         "kind": "contribution",
         "round": 2,
-        "tx": "4ddbdb5eaa73d7307cc70d088b48482dd1dd418183c483a4fa8560a7c35b72c9",
-        "block": 27,
-        "gas_used": 893108
+        "tx": "2bcdfe557ce45d25b8151e73c6644b5f6697fd1aaddb214396a5f067cc5f98d2",
+        "block": 876,
+        "gas_used": 893018
       },
       {
-        "record": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r2:clinic-3",
+        "record": "scenario5b91b48884414387ab5d8c5b32e4ba16:r2:clinic-3",
         "kind": "contribution",
         "round": 2,
-        "tx": "1da0db0924c13aef5d5d1173bd8ca5da9d7c0acdfb8d855eea93039af8d90eca",
-        "block": 28,
-        "gas_used": 892820
+        "tx": "dcaf2d1d44deb19e9dc9a3bd99ea3bd17c1b40ef8b85854245426870bafde8c4",
+        "block": 877,
+        "gas_used": 915540
       },
       {
-        "record": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r2:model",
+        "record": "scenario5b91b48884414387ab5d8c5b32e4ba16:r2:model",
         "kind": "model",
         "round": 2,
-        "tx": "12c4bb7d3e435dec81d62188b9f682a6b326417b82afa5cdcbede3a42fa19244",
-        "block": 29,
-        "gas_used": 1126674
+        "tx": "80638550e07c48ee5f7793782c7327e6421b823b09e33bd7b8002a592d297880",
+        "block": 878,
+        "gas_used": 1263107
       },
       {
-        "record": "0260f4ae956e4759ae26f2669137271d",
+        "record": "41969bfe1aa54bcb9cd5c2ac067095a0",
         "kind": "decision",
         "round": 2,
-        "tx": "7ad4dc162a9cfe14aab05c9ff59a803a4c5f260f1f6ab59c8db1e6af6a64b041",
-        "block": 30,
-        "gas_used": 841453
+        "tx": "a656bbc6e1349c26d43d9f47cc96be4285ff2321736c8d95e78676e8cdc4d207",
+        "block": 879,
+        "gas_used": 841385
       },
       {
-        "record": "833404587a5447f7a3f0344f585c31ce",
+        "record": "9e10ca73e47f4026a7c0a5042adc263a",
         "kind": "decision",
         "round": 2,
-        "tx": "a90762899bf560a8501899ef8ec63f0a36a81d010998082bb1584bbf0bf55dae",
-        "block": 31,
-        "gas_used": 841441
+        "tx": "6697d367541ca85e80de5f8a25774398c329dbfa1783226a21343156ee220877",
+        "block": 881,
+        "gas_used": 841351
       },
       {
-        "record": "scenario75f4edc5fffa4f56a0e8c08f9ede746d:r1:fedavg-replay",
+        "record": "scenario5b91b48884414387ab5d8c5b32e4ba16:r1:fedavg-replay",
         "kind": "model",
         "round": 1,
-        "tx": "8ced10196c9adf81e882791ecfc6e6400b1e16fbea4e72524bc147a93393718a",
-        "block": 32,
-        "gas_used": 1058741
+        "tx": "e16bbaaf42ac438fb0eb0b28a7f70eea95ee8ab12a17d8384c5be844c7e28935",
+        "block": 882,
+        "gas_used": 1285630
       }
     ]
   }

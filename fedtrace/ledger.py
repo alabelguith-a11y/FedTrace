@@ -74,6 +74,9 @@ def validate(envelope, identities, lookup):
 
 
 class LedgerQueries:
+    def network(self):
+        return None  # only a blockchain has one
+
     def history(self, key):
         return [r for r in self.records() if r['body']['key'] == key]
 

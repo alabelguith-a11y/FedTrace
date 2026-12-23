@@ -2,13 +2,22 @@ import json
 import os
 import secrets
 import uuid
+from . import models
 from .canonical import model_hash, metadata, digest
 from .identity import identity, sign
 from .storage import Store
 from .ledger import LocalLedger, Unavailable, body
 from .outbox import Outbox
-from .federation import initial, launch_clinics, aggregate, evaluate, FEATURES
+from .federation import launch_clinics, aggregate, evaluate, split, FEATURES
 import numpy as np
+
+
+def open_ledger(home, identities):
+    """The Besu network, unless FEDTRACE_LEDGER=local asks for the SQLite simulator."""
+    if os.getenv('FEDTRACE_LEDGER') == 'local':
+        return LocalLedger(home, identities)
+    from .evm import EvmLedger
+    return EvmLedger.from_env(identities)
 
 
 class Service:
@@ -18,35 +27,39 @@ class Service:
         if not ids:
             ids = {name: identity(home, name).address for name in ['server']+['clinic-%d'%i for i in range(1, 4)]}
             self.store.put('identities', ids)
-        self.ledger = ledger or LocalLedger(home, ids)
+        self.ledger = ledger or open_ledger(home, ids)
         self.outbox = Outbox(self.store, self.ledger)
         if not self.store.get('api_token'):
             self.store.put('api_token', secrets.token_urlsafe(32))
 
     def configure(self, clinics=3, rounds=3, epochs=6, seed=42, strategy='robust', poison=False,
-                  dimensions=6, non_iid=True, experiment=None):
+                  dimensions=len(FEATURES), non_iid=True, experiment=None, model='mlp'):
         if not 3 <= clinics <= 12 or not 1 <= rounds <= 100 or not 1 <= epochs <= 1000 or not 1 <= dimensions <= 100000:
             raise ValueError('invalid_configuration')
         if strategy not in ('robust', 'fedavg'):
             raise ValueError('invalid_strategy')
+        if model not in models.FAMILIES:
+            raise ValueError('invalid_model')
         if self.store.get('job', {}).get('state') not in (None, 'complete'):
             raise ValueError('experiment_in_progress')
         experiment = experiment or uuid.uuid4().hex
         if not experiment.isalnum() or self.store.get('experiment:'+experiment):
             raise ValueError('invalid_or_duplicate_experiment')
         c = dict(clinics=clinics, rounds=rounds, epochs=epochs, seed=seed, strategy=strategy,
-                 poison=poison, dimensions=dimensions, non_iid=non_iid, experiment=experiment, lr=.15, threshold=3.)
+                 poison=poison, dimensions=dimensions, non_iid=non_iid, experiment=experiment, threshold=3.,
+                 model=model, lr=models.LEARNING_RATE[model])
         ids = self.store.get('identities')
         for i in range(1,clinics+1):
             name = 'clinic-%d'%i
             ids[name] = identity(self.store.home, name).address
         self.store.put('identities',ids)
         self.ledger.identities = ids
-        path = self.store.save_model(experiment+'/root.npz', initial(dimensions))
+        weights = models.initial(c)
+        path = self.store.save_model(experiment+'/root.npz', weights)
         root_id = experiment+':r0:model'
         root = body('model', root_id, 'server', experiment, 0, key=experiment+':model',
-                    hash=model_hash(initial(dimensions)), parent=None, accepted=[], rejected={},
-                    strategy='initial', configuration={}, metrics={})
+                    hash=model_hash(weights), parent=None, accepted=[], rejected={},
+                    strategy='initial', configuration={'model':model,'dimensions':dimensions}, metrics={})
         root_envelope = sign(root, identity(self.store.home,'server'))
         job = dict(config=c, round=1, parent=root_id, parent_path=path, phase='root', state='running',root_envelope=root_envelope)
         self.store.put('job',job)
@@ -94,16 +107,16 @@ class Service:
             updates = [self.store.load_model(w['artifact']) for w in workers]
             if any(model_hash(u,'update') != w['envelope']['body']['hash'] for u,w in zip(updates,workers)):
                 raise ValueError('update_integrity_failure')
-            delta, accepted, rejected = aggregate(updates,[w['envelope']['body']['samples'] for w in workers],c['strategy'],c['threshold'])
-            parent = self.store.load_model(job['parent_path'])
-            weights = {k:parent[k]+delta[k] for k in parent}
+            weights, accepted, rejected = aggregate(self.store.load_model(job['parent_path']),updates,
+                                                    [w['envelope']['body']['samples'] for w in workers],c)
             path = self.store.save_model('%s/r%d/global.npz'%(c['experiment'],r),weights)
             rid = '%s:r%d:model'%(c['experiment'],r)
             model_body = body('model',rid,'server',c['experiment'],r,key=c['experiment']+':model',hash=model_hash(weights),parent=job['parent'],
                               accepted=[workers[i]['envelope']['body']['id'] for i in accepted],
                               rejected={workers[i]['envelope']['body']['id']:reason for i,reason in rejected.items()},
-                              strategy=c['strategy'],configuration={'threshold':c['threshold'],'weighting':'declared_training_samples'},
-                              metrics={'validation':evaluate(weights,c['seed']+900000), 'test':evaluate(weights,c['seed']+900001)})
+                              strategy=c['strategy'],
+                              configuration={'model':c['model'],'dimensions':c['dimensions'],'threshold':c['threshold'],'weighting':'declared_training_samples'},
+                              metrics=evaluate(weights,c))
             # Stage the EXACT signed envelope before enqueueing, so restart cannot
             # regenerate a timestamp/signature under an already submitted stable ID.
             job.update(phase='model',model=rid,model_path=path,model_envelope=sign(model_body,identity(self.store.home,'server')),
@@ -135,7 +148,7 @@ class Service:
             if job['phase'] in ('root','contributions','model'):
                 raise Unavailable('round_paused_pending_anchors')
 
-    def infer(self, features, clinic='clinic-1'):
+    def infer(self, features=None, clinic='clinic-1'):
         if clinic not in self.store.get('identities') or not clinic.startswith('clinic-'):
             raise ValueError('unauthorized_clinic')
         deployed = self.store.get('deployed')
@@ -145,20 +158,23 @@ class Service:
         weights = self.store.load_model(deployed['path'])
         h = model_hash(weights)
         record = self.ledger.get(deployed['record'])
-        if not record or record['body']['kind'] != 'model' or record['body']['hash'] != h:
+        if not record or record['body']['kind'] != 'model' or record['body']['hash'] != h or 'model' not in record['body']['configuration']:
             raise ValueError('uncertified_model')
         for a in weights.values():
             a.setflags(write=False)
+        if features is None:  # one of the server's test cases, which no clinic trained on
+            features = split(self.store.get('experiment:'+record['body']['experiment']))['test'][0][0]
         x = np.asarray(features,dtype='float32')
-        if x.shape != weights['weight'].shape or not np.isfinite(x).all() or np.abs(x).max()>10:
+        c = record['body']['configuration']
+        if x.shape != (c['dimensions'],) or not np.isfinite(x).all() or np.abs(x).max()>10:
             raise ValueError('invalid_synthetic_features')
-        contributions = x*weights['weight']
-        logit = float(contributions.sum()+weights['bias'][0])
+        logit = float(models.logits(weights,x[None],c)[0])
+        explained = models.explain(weights,x,c)
         p = float(1/(1+np.exp(-np.clip(logit,-40,40))))
         case, decision = uuid.uuid4().hex, uuid.uuid4().hex
-        explanation = dict(schema=1,method='linear_logit_contributions',model_hash=h,
-                           intercept=float(weights['bias'][0]), logit=logit,
-                           features=[{'name':FEATURES[i] if i<len(FEATURES) else 'synthetique_%d'%i,'value':float(v)} for i,v in enumerate(contributions)],
+        explanation = dict(schema=1,method=explained['method'],model=c['model'],model_hash=h,
+                           intercept=explained['intercept'], logit=logit,
+                           features=[{'name':FEATURES[i] if i<len(FEATURES) else 'synthetique_%d'%i,'value':float(v)} for i,v in enumerate(explained['contributions'])],
                            notice='Simulation pédagogique sans validation clinique')
         exact = metadata(explanation)
         path = self.store.write_bytes('decisions/'+decision+'/explanation.json',exact)
@@ -189,10 +205,10 @@ class Service:
 
     def status(self):
         try:
-            records = self.ledger.records()
+            records,network = self.ledger.records(),self.ledger.network()
             availability = 'available'
         except Unavailable:
-            records,availability = [],'unavailable'
+            records,network,availability = [],None,'unavailable'
         deployed = self.store.get('deployed')
         certification = 'unavailable' if availability == 'unavailable' else 'uncertified'
         if deployed and availability == 'available':
@@ -202,7 +218,7 @@ class Service:
                     certification = 'confirmed'
             except (ValueError,OSError,KeyError):
                 certification = 'uncertified'
-        return {'ledger':availability,'adapter':self.ledger.label,'job':self.store.get('job'),
+        return {'ledger':availability,'adapter':self.ledger.label,'network':network,'job':self.store.get('job'),
                 'deployed':deployed,'certification':certification,'identities':self.store.get('identities'),
                 'records':records,'outbox':[{k:v for k,v in r.items() if k not in ('envelope','dependencies')} for r in self.outbox.rows()],
                 'notice':'Données synthétiques • Simulation pédagogique sans validation clinique'}

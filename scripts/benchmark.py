@@ -6,11 +6,13 @@ import statistics
 import time
 import uuid
 from pathlib import Path
-from scripts.common import service,offline,EVM
+from scripts.common import offline,EVM
 from fedtrace.federation import launch_clinics, aggregate, evaluate
 from fedtrace.canonical import metadata,model_hash
 from fedtrace.identity import sign,identity
 from fedtrace.ledger import body,Unavailable
+from fedtrace.models import FAMILIES
+from fedtrace.service import Service
 
 
 def size(s):
@@ -20,17 +22,17 @@ def size(s):
     return sum(p.stat().st_size for p in s.store.home.glob('ledger.sqlite*'))
 
 
-def measure(home,dimensions,seed):
-    s=service(home)
+def measure(home,model,dimensions,seed):
+    s=Service(home)
     exp='bench'+uuid.uuid4().hex
-    job=s.configure(rounds=1,epochs=2,seed=seed,dimensions=dimensions,non_iid=True,experiment=exp)
+    job=s.configure(rounds=1,epochs=2,seed=seed,dimensions=dimensions,non_iid=True,experiment=exp,model=model);c=job['config']
     s.outbox.flush(force=True)
     if EVM:
         # Identity enrollment is excluded from round counters, as in local mode.
         for name,address in s.store.get('identities').items():
             if name.startswith('clinic-'):s.ledger.transact(s.ledger.contract.functions.setWriter(s.ledger.w3.to_checksum_address(address),1))
     start=time.perf_counter()
-    workers=launch_clinics(home,job['config'],1,job['parent'],job['parent_path'])
+    workers=launch_clinics(home,c,1,job['parent'],job['parent_path'])
     training=time.perf_counter()-start
     updates=[s.store.load_model(w['artifact']) for w in workers]
     counts=[w['envelope']['body']['samples'] for w in workers]
@@ -43,9 +45,8 @@ def measure(home,dimensions,seed):
             s.outbox.flush(force=True)
             assert all(s.outbox.confirmed(w['envelope']['body']['id']) for w in workers)
         contribution_time=time.perf_counter()-anchor_start
-        delta,accepted,rejected=aggregate(updates,counts,'robust')
-        weights={k:s.store.load_model(job['parent_path'])[k]+delta[k] for k in delta}
-        metrics=evaluate(weights,seed+900001)
+        weights,accepted,rejected=aggregate(s.store.load_model(job['parent_path']),updates,counts,c)
+        metrics=evaluate(weights,c)
         anchor_time=contribution_time;written=[];record_id=None
         if mode!='federation_only':
             anchor_start=time.perf_counter()
@@ -56,7 +57,7 @@ def measure(home,dimensions,seed):
                    hash=model_hash(weights),parent=job['parent'] if mode=='full_certification' else None,
                    accepted=[workers[i]['envelope']['body']['id'] for i in accepted] if mode=='full_certification' else [],
                    rejected={workers[i]['envelope']['body']['id']:v for i,v in rejected.items()} if mode=='full_certification' else {},
-                   strategy='robust',configuration={'threshold':3.,'mode':mode},metrics=metrics)
+                   strategy='robust',configuration={'model':model,'dimensions':dimensions,'threshold':c['threshold'],'mode':mode},metrics=metrics)
             envelope=sign(b,identity(home,'server'))
             deps=[w['envelope']['body']['id'] for w in workers] if mode=='full_certification' else []
             s.outbox.enqueue(envelope,deps);s.outbox.flush(force=True);assert s.outbox.confirmed(record_id)
@@ -67,11 +68,11 @@ def measure(home,dimensions,seed):
         provenance=None
         if record_id:
             t=time.perf_counter();s.ledger.provenance(record_id);provenance=time.perf_counter()-t
-        rows.append(dict(mode=mode,dimensions=dimensions,seed=seed,clinics=3,epochs=2,training_seconds=training,
+        rows.append(dict(mode=mode,model=model,dimensions=dimensions,model_bytes=sum(v.nbytes for v in weights.values()),seed=seed,clinics=3,epochs=2,training_seconds=training,
                          round_seconds=total,anchoring_seconds=anchor_time,transactions=len(written),
                          payload_bytes=sum(len(metadata(w)) for w in written),storage_growth_bytes=None if after is None else after-before,
                          gas_used=sum(s.ledger.w3.eth.get_transaction_receipt(s.ledger.get(w['body']['id'])['receipt']['id']).gasUsed for w in written) if EVM else None,
-                         provenance_seconds=provenance,accuracy=metrics['accuracy']))
+                         provenance_seconds=provenance,auc=metrics['test']['auc']))
     s.store.save_model('benchmark-global.npz',weights)
     s.store.put('deployed',{'path':'benchmark-global.npz','record':record_id,'hash':model_hash(weights)})
     refusals=0
@@ -95,13 +96,13 @@ def measure(home,dimensions,seed):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--repeats',type=int,default=3);parser.add_argument('--dimensions',nargs='+',type=int,default=[6,600]);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--repeats',type=int,default=3);parser.add_argument('--dimensions',nargs='+',type=int,default=[6,600]);parser.add_argument('--model',choices=FAMILIES,default='mlp');args=parser.parse_args()
     output=Path('benchmarks/evm' if EVM else 'benchmarks');output.mkdir(exist_ok=True)
     rows=[]
     for dims in args.dimensions:
         for repeat in range(args.repeats):
             print('Measuring dimensions=%d repeat=%d'%(dims,repeat+1),flush=True)
-            rows+=measure(Path('runtime/benchmarks')/uuid.uuid4().hex,dims,42+repeat)
+            rows+=measure(Path('runtime/benchmarks')/uuid.uuid4().hex,args.model,dims,42+repeat)
             (output/'raw.json').write_text(json.dumps(rows,indent=2),encoding='utf-8')
     with (output/'raw.csv').open('w',newline='',encoding='utf-8') as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
@@ -110,7 +111,7 @@ def main():
         for mode in ['federation_only','global_only','full_certification']:
             group=[r for r in rows if r['dimensions']==dims and r['mode']==mode]
             times=[r['round_seconds'] for r in group]
-            summary.append(dict(mode=mode,dimensions=dims,n=len(group),mean_seconds=statistics.mean(times),
+            summary.append(dict(mode=mode,model=args.model,dimensions=dims,model_bytes=group[0]['model_bytes'],n=len(group),mean_seconds=statistics.mean(times),
                                 std_seconds=statistics.stdev(times) if len(times)>1 else 0,
                                 transactions_per_round=group[0]['transactions'],mean_anchoring_seconds=statistics.mean(r['anchoring_seconds'] for r in group),
                                 mean_payload_bytes=statistics.mean(r['payload_bytes'] for r in group),mean_storage_growth_bytes=None if EVM else statistics.mean(r['storage_growth_bytes'] for r in group),
@@ -127,7 +128,7 @@ def main():
         axes[0].bar(x,[r['mean_seconds'] for r in group],width=.23,yerr=[r['std_seconds'] for r in group],label=mode,color=colors[idx],capsize=3)
         axes[1].bar(x,[r['mean_payload_bytes'] for r in group],width=.23,label=mode,color=colors[idx])
     for ax in axes:
-        ax.set_xticks(range(len(args.dimensions)),[str(d) for d in args.dimensions]);ax.set_xlabel('Nombre de paramètres de poids (+ biais)');ax.spines[['top','right']].set_visible(False)
+        ax.set_xticks(range(len(args.dimensions)),['%d variables\n(modèle de %.0f ko)'%(d,next(r['model_bytes'] for r in summary if r['dimensions']==d)/1000) for d in args.dimensions]);ax.spines[['top','right']].set_visible(False)
     axes[0].set_ylabel('Durée du round (s), moyenne ± écart-type');axes[1].set_ylabel('Octets JSON signés par round')
     axes[0].legend(fontsize=7);fig.tight_layout();fig.savefig(output/'comparison.png',dpi=180);fig.savefig(output/'comparison.svg')
     print(json.dumps(summary,indent=2))

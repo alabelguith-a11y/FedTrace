@@ -1,48 +1,100 @@
-"""Real RPC EVM adapter. Metadata semantics share the Python validator.
+"""Besu QBFT adapter over JSON-RPC. Metadata semantics share the Python validator.
 
 The contract authenticates signatures and dependencies. The gateway is trusted
-to bind structured fields to canonical JSON. This is not a distributed deployment.
+to bind structured fields to canonical JSON. A QBFT block is final once mined,
+so one successful receipt is a confirmation.
 """
 import json
 import os
+import time
+from contextlib import contextmanager
 from pathlib import Path
 from web3 import Web3
 from web3.exceptions import Web3Exception
+from web3.middleware import ExtraDataToPOAMiddleware
 from .canonical import metadata, digest
 from .ledger import LedgerQueries, Unavailable, validate
 
+RPC=['http://127.0.0.1:%d'%port for port in range(8545,8549)]  # one endpoint per validator
+DEPLOYMENT=Path('runtime/besu/deployment.json')
+ARTIFACT=Path('contracts/artifacts/FedTrace.json')
+STALE=15  # seconds without a block; one lost validator only delays some blocks by a few seconds
+
+
+@contextmanager
+def reachable():
+    """A node or transport failure means the ledger is unavailable, never that a record is invalid."""
+    try:
+        yield
+    except (Web3Exception,OSError) as exc:
+        raise Unavailable('ledger_unavailable') from exc
+
+
+def client(provider):
+    w3=Web3(provider)
+    w3.middleware_onion.inject(ExtraDataToPOAMiddleware,layer=0)  # QBFT headers carry the validators' seals
+    return w3
+
+
+def advancing(w3):
+    """Without quorum a node still answers reads: only the age of its last block shows it."""
+    return time.time()-w3.eth.get_block('latest')['timestamp']<STALE
+
 
 class EvmLedger(LedgerQueries):
-    label = 'EVM · nœud de développement (transactions réelles)'
+    label = 'Blockchain Hyperledger Besu · consensus QBFT'
+    anchored = {}  # contract address: its records in chain order; final, so shared between requests
 
-    def __init__(self,rpc,address,key,identities):
-        self.w3=Web3(Web3.HTTPProvider(rpc,request_kwargs={'timeout':10}))
+    def __init__(self,rpcs,address,key,identities):
+        self.providers=[Web3.HTTPProvider(rpc,request_kwargs={'timeout':10},exception_retry_configuration=None) for rpc in rpcs]
+        self.w3=client(self.providers[0])
         self.account=self.w3.eth.account.from_key(key)
-        abi=json.loads(Path('contracts/artifacts/FedTrace.json').read_text())['abi']
+        abi=json.loads(ARTIFACT.read_text())['abi']
         self.contract=self.w3.eth.contract(address=Web3.to_checksum_address(address),abi=abi)
         self.identities=identities
 
     @classmethod
     def from_env(cls,identities):
-        path=Path(os.getenv('FEDTRACE_EVM_DEPLOYMENT','runtime/evm/deployment.json'))
+        path=Path(os.getenv('FEDTRACE_EVM_DEPLOYMENT',DEPLOYMENT))
         config=json.loads(path.read_text()) if path.exists() else {}
-        return cls(os.getenv('FEDTRACE_RPC',config.get('rpc','http://127.0.0.1:8545')),
-                   os.getenv('FEDTRACE_CONTRACT') or config['address'],
+        address=os.getenv('FEDTRACE_CONTRACT') or config.get('address')
+        if not address or not ARTIFACT.exists():
+            raise Unavailable('blockchain_not_deployed (python -m scripts.network)')
+        return cls((os.getenv('FEDTRACE_RPC') or ','.join(config.get('rpc',RPC))).split(','),address,
                    os.getenv('FEDTRACE_EVM_KEY') or config['key'],identities)
 
+    def connect(self):
+        """Point the client at a validator whose chain still advances."""
+        for provider in list(self.providers):
+            self.w3.provider=provider
+            try:
+                if advancing(self.w3):
+                    self.providers.sort(key=lambda p:p is not provider)
+                    return
+            except (Web3Exception,OSError):
+                pass
+        raise Unavailable('ledger_unavailable')
+
     def check(self):
-        if not self.w3.is_connected():
-            raise Unavailable('ledger_unavailable')
+        self.connect()
         if not self.w3.eth.get_code(self.contract.address):
             raise Unavailable('contract_unavailable')
 
+    @reachable()
+    def network(self):
+        self.check()
+        return {'chain_id':self.w3.eth.chain_id,'block':self.w3.eth.block_number,'contract':self.contract.address,
+                'validators':self.w3.provider.make_request('qbft_getValidatorsByBlockNumber',['latest']).get('result',[]),
+                'connected':self.w3.net.peer_count+1}
+
     def transact(self,function):
+        # shortcut: one transaction per block, so a round takes about one second per clinic; send a round's contributions together if that gets slow
         try:
-            self.check()
+            self.connect()
             tx=function.build_transaction({'from':self.account.address,'nonce':self.w3.eth.get_transaction_count(self.account.address,'pending'),'chainId':self.w3.eth.chain_id})
             signed=self.account.sign_transaction(tx)
             txid=self.w3.eth.send_raw_transaction(signed.raw_transaction)
-            receipt=self.w3.eth.wait_for_transaction_receipt(txid,timeout=30)
+            receipt=self.w3.eth.wait_for_transaction_receipt(txid,timeout=STALE)
             if receipt.status != 1:
                 raise ValueError('contract_reverted')
             return receipt
@@ -53,33 +105,34 @@ class EvmLedger(LedgerQueries):
     def key(value):
         return bytes.fromhex(digest(value.encode())) if value else bytes(32)
 
+    def read(self,key):
+        item=self.contract.functions.get(key).call()
+        if not item[4]:
+            return None
+        # The record names its own block: nodes refuse log searches over a long chain.
+        events=self.contract.events.Anchored().get_logs(from_block=item[5],to_block=item[5],argument_filters={'id':key})
+        if not events:
+            raise Unavailable('confirmation_missing')
+        return {'body':json.loads(bytes(item[1]).decode()),'signature':bytes(item[2]).hex(),'author':item[3],
+                'receipt':{'id':events[0]['transactionHash'].hex(),'block':item[5],'confirmed':True,'adapter':'besu-qbft'}}
+
+    @reachable()
     def get(self,record_id):
-        try:
-            self.check()
-            item=self.contract.functions.get(self.key(record_id)).call()
-            if not item[4]:
-                return None
-            events=self.contract.events.Anchored().get_logs(from_block=0,to_block='latest',argument_filters={'id':self.key(record_id)})
-            if not events:
-                raise Unavailable('confirmation_missing')
-            event=events[0]
-            return {'body':json.loads(bytes(item[1]).decode()),'signature':bytes(item[2]).hex(),'author':item[3],
-                    'receipt':{'id':event['transactionHash'].hex(),'block':event['blockNumber'],'confirmed':True,'adapter':'evm-dev-chain'}}
-        except (Web3Exception,OSError) as exc:
-            raise Unavailable('ledger_unavailable') from exc
+        self.check()
+        return self.read(self.key(record_id))
 
+    @reachable()
     def records(self):
-        try:
-            self.check()
-            ids=[self.contract.functions.ids(i).call() for i in range(self.contract.functions.count().call())]
-            result=[]
-            for id_ in ids:
-                item=self.contract.functions.get(id_).call()
-                result.append(self.get(json.loads(bytes(item[1]).decode())['id']))
-            return result
-        except (Web3Exception,OSError) as exc:
-            raise Unavailable('ledger_unavailable') from exc
+        self.check()
+        at=lambda i:self.read(self.contract.functions.ids(i).call())
+        total=self.contract.functions.count().call()
+        seen=self.anchored.get(self.contract.address,[])
+        if len(seen)>total or seen and at(len(seen)-1)!=seen[-1]:
+            seen=[]  # another chain now answers at this address
+        self.anchored[self.contract.address]=seen=seen+[at(i) for i in range(len(seen),total)]
+        return seen
 
+    @reachable()
     def anchor(self,envelope):
         self.check()
         b=envelope['body']

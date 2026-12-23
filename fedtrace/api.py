@@ -3,6 +3,7 @@ import os
 import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Optional
 from fastapi import FastAPI, Depends, Header, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import Response
@@ -11,21 +12,12 @@ from .service import Service
 from .ledger import Unavailable
 
 HOME = os.getenv('FEDTRACE_HOME','runtime/demo')
-DEMO = os.getenv('FEDTRACE_DEMO','0') == '1'
+DEMO = os.getenv('FEDTRACE_DEMO','0') == '1' and os.getenv('FEDTRACE_LEDGER') == 'local'  # the outage button is a simulator file
 lock = asyncio.Lock()
 
 
-def service():
-    s = Service(HOME)
-    if os.getenv('FEDTRACE_LEDGER') == 'evm':
-        from .evm import EvmLedger
-        s.ledger = EvmLedger.from_env(s.store.get('identities'))
-        s.outbox.ledger = s.ledger
-    return s
-
-
 def call(fn):
-    s = service()
+    s = Service(HOME)
     try:
         return fn(s)
     finally:
@@ -82,13 +74,14 @@ class Configuration(BaseModel):
     rounds:int = Field(default=3,ge=1,le=100)
     epochs:int = Field(default=6,ge=1,le=1000)
     seed:int = 42
+    model:str = 'mlp'
     strategy:str = 'robust'
     poison:bool = False
 
 
 class Case(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    features:list[float]
+    features:Optional[list[float]] = None
 
 
 @app.get('/api/status')
@@ -137,7 +130,7 @@ async def history(key:str):
 @app.get('/api/benchmarks')
 async def benchmarks():
     import json
-    path = Path('benchmarks/summary.json')
+    path = Path('benchmarks/summary.json' if os.getenv('FEDTRACE_LEDGER') == 'local' else 'benchmarks/evm/summary.json')
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else []
 
 

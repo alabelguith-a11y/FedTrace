@@ -1,0 +1,173 @@
+<mxfile host="app.diagrams.net" modified="2026-12-23T00:00:00.000Z" agent="Claude Code" version="24.0.0" type="device">
+  <diagram id="fedtrace-arch" name="FedTrace architecture">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="title" value="&lt;b&gt;FedTrace&lt;/b&gt; — federated provenance prototype (synthetic data, single host)" style="text;html=1;fontSize=18;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="900" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Zone: user layer -->
+        <mxCell id="z_user" value="Presentation layer" style="swimlane;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="260" height="360" as="geometry"/>
+        </mxCell>
+        <mxCell id="console" value="React console (FR)&#xa;frontend/src/main.tsx&#xa;states.mjs, style.css" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="z_user">
+          <mxGeometry x="30" y="50" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli" value="CLI&#xa;fedtrace/cli.py" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="z_user">
+          <mxGeometry x="30" y="150" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="scripts" value="Scripts&#xa;network, deploy, scenarios,&#xa;benchmark, validate_evm" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="z_user">
+          <mxGeometry x="30" y="230" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="tests_ui" value="Tests&#xa;tests/*.py, contracts/test.mjs,&#xa;Playwright, states.test.mjs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;" vertex="1" parent="z_user">
+          <mxGeometry x="30" y="305" width="200" height="45" as="geometry"/>
+        </mxCell>
+
+        <!-- Zone: application -->
+        <mxCell id="z_app" value="Application layer (Python)" style="swimlane;startSize=26;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="350" y="60" width="470" height="360" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="FastAPI (local)&#xa;fedtrace/api.py" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="z_app">
+          <mxGeometry x="30" y="45" width="180" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="service" value="Orchestrator&#xa;fedtrace/service.py&#xa;rounds, decisions, locking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="z_app">
+          <mxGeometry x="240" y="45" width="170" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="federation" value="Federation and models&#xa;federation.py, models.py&#xa;MLP · XGBoost · logistic&#xa;FedAvg or robust" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="z_app">
+          <mxGeometry x="240" y="150" width="170" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="canonical" value="Canonical encoding&#xa;fedtrace/canonical.py" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="z_app">
+          <mxGeometry x="30" y="150" width="180" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="identity" value="Identity / signatures&#xa;fedtrace/identity.py&#xa;secp256k1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="z_app">
+          <mxGeometry x="30" y="225" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="gate" value="Certification gate&#xa;exact-model check,&#xa;SHA-256 recompute" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="z_app">
+          <mxGeometry x="240" y="250" width="170" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="infer" value="Inference on private copy,&#xa;integrated gradients / TreeSHAP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="z_app">
+          <mxGeometry x="30" y="305" width="180" height="45" as="geometry"/>
+        </mxCell>
+
+        <!-- Zone: clinics -->
+        <mxCell id="z_clin" value="Clinic worker processes (trust boundary: own data + own key)" style="swimlane;startSize=40;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="350" y="470" width="470" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1" value="Clinic 1&#xa;PyTorch or XGBoost,&#xa;synthetic partition&#xa;(custodian token)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="z_clin">
+          <mxGeometry x="20" y="55" width="125" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2" value="Clinic 2&#xa;PyTorch or XGBoost,&#xa;synthetic partition&#xa;(own key)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="z_clin">
+          <mxGeometry x="157" y="55" width="125" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3" value="Clinic 3&#xa;PyTorch or XGBoost,&#xa;synthetic partition&#xa;(own key; can poison)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="z_clin">
+          <mxGeometry x="295" y="55" width="125" height="85" as="geometry"/>
+        </mxCell>
+
+        <!-- Zone: durability + ledgers -->
+        <mxCell id="z_ledger" value="Durability and registry layer" style="swimlane;startSize=26;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="900" y="60" width="380" height="600" as="geometry"/>
+        </mxCell>
+        <mxCell id="outbox" value="Durable outbox (SQLite)&#xa;fedtrace/outbox.py&#xa;pending → submitted → confirmed / failed&#xa;idempotent lookup before resend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="z_ledger">
+          <mxGeometry x="60" y="50" width="260" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="iface" value="Ledger interface (rhombus)&#xa;fedtrace/ledger.py" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;" vertex="1" parent="z_ledger">
+          <mxGeometry x="60" y="180" width="260" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="sqlchain" value="SQLite simulator&#xa;(tests, FEDTRACE_LEDGER=local)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;" vertex="1" parent="z_ledger">
+          <mxGeometry x="20" y="330" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="evm" value="Gateway (default)&#xa;fedtrace/evm.py&#xa;JSON-RPC, failover" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;" vertex="1" parent="z_ledger">
+          <mxGeometry x="200" y="330" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="sol" value="Solidity contract&#xa;contracts/FedTrace.sol" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;" vertex="1" parent="z_ledger">
+          <mxGeometry x="200" y="430" width="160" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="node" value="Hyperledger Besu consortium · QBFT consensus (network/)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="z_ledger">
+          <mxGeometry x="20" y="502" width="340" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="v1" value="Validator 1&#xa;server" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=6;fontSize=10;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="node">
+          <mxGeometry x="8" y="26" width="76" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="v2" value="Validator 2&#xa;clinic 1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=6;fontSize=10;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="node">
+          <mxGeometry x="90" y="26" width="76" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="v3" value="Validator 3&#xa;clinic 2" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=6;fontSize=10;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="node">
+          <mxGeometry x="172" y="26" width="76" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="v4" value="Validator 4&#xa;clinic 3" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=6;fontSize=10;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="node">
+          <mxGeometry x="254" y="26" width="76" height="56" as="geometry"/>
+        </mxCell>
+
+        <!-- Off-chain storage -->
+        <mxCell id="store" value="Private off-chain storage&#xa;fedtrace/storage.py&#xa;update NPZ, models, explanations" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="960" y="700" width="260" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;Solid arrow = data / call flow&lt;br&gt;Dashed arrow = confirmation / read-back&lt;br&gt;Every validator keeps a full copy of the chain; one of the four may fail&lt;br&gt;Single host: one admin runs the validators and can read every clinic's files; signatures attribute to local keys, not real institutions." style="rounded=1;whiteSpace=wrap;html=1;align=left;spacing=8;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="700" width="760" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.8;entryDx=0;entryDy=0;" edge="1" parent="1" source="console" target="api">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cli" target="service">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="325" y="235"/><mxPoint x="325" y="95"/><mxPoint x="675" y="95"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.357;entryDx=0;entryDy=0;" edge="1" parent="1" source="api" target="service">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="train, aggregate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="service" target="federation">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="parent model + config" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.86;exitDx=0;exitDy=0;entryX=0.544;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="service" target="c2">
+          <mxGeometry x="0.55" relative="1" as="geometry"><Array as="points"><mxPoint x="575" y="165"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="signed update + metadata" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.214;entryDx=0;entryDy=0;" edge="1" parent="1" source="c3" target="service">
+          <mxGeometry x="-0.72" relative="1" as="geometry"><Array as="points"><mxPoint x="707" y="456"/><mxPoint x="805" y="456"/><mxPoint x="805" y="120"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="queue envelopes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.353;entryDx=0;entryDy=0;" edge="1" parent="1" source="service" target="outbox">
+          <mxGeometry x="0.25" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="submit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="outbox" target="iface">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="iface" target="sqlchain">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="iface" target="evm">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="evm" target="sol">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.765;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sol" target="node">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="receipts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.631;entryDx=0;entryDy=0;" edge="1" parent="1" source="iface" target="z_app">
+          <mxGeometry x="0.1" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="e14" value="store updates&#xa;and models" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.9;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="z_app" target="store">
+          <mxGeometry x="0.86" relative="1" as="geometry"><Array as="points"><mxPoint x="840" y="384"/><mxPoint x="840" y="745"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e15" value="verify exact&#xa;model" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="service" target="gate">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="785" y="161"/><mxPoint x="785" y="340"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="gate" target="infer">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="675" y="387"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e17" value="decision" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.765;entryDx=0;entryDy=0;" edge="1" parent="1" source="infer" target="outbox">
+          <mxGeometry x="-0.35" relative="1" as="geometry"><Array as="points"><mxPoint x="470" y="434"/><mxPoint x="866" y="434"/><mxPoint x="866" y="175"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e18" value="sign / verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;dashed=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="identity" target="canonical">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

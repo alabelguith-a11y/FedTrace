@@ -11,10 +11,11 @@ Le projet utilise uniquement des données synthétiques. Il sert à démontrer l
 ### Apprentissage fédéré
 
 - Plusieurs cliniques simulées entraînent localement un modèle de classification.
+- Trois familles de modèles au choix : réseau de neurones (par défaut), arbres boostés XGBoost et régression logistique comme référence.
 - Les données proviennent d'une cohorte synthétique unique, découpée artificiellement entre les cliniques ; chaque clinique ne garde que sa tranche.
 - Les données brutes restent dans les partitions locales des cliniques.
 - Chaque clinique produit une mise à jour de modèle et déclare le volume d'échantillons utilisé.
-- Les paramètres de l'expérience sont reproductibles : nombre de cliniques, rounds, époques, dimensions, graines et distribution des données.
+- Les paramètres de l'expérience sont reproductibles : famille de modèle, nombre de cliniques, rounds, époques, dimensions, graines et distribution des données.
 - Les contributions peuvent être agrégées avec FedAvg ou avec une stratégie robuste basée sur la médiane et la distance aux autres contributions.
 
 ### Preuves signées
@@ -34,7 +35,9 @@ Les signatures empêchent de présenter une contribution comme provenant d'une a
 
 Le service attend les contributions nécessaires, vérifie leurs dépendances, puis construit un modèle global. La stratégie robuste compare les mises à jour entre elles et peut exclure une contribution trop éloignée du centre calculé. Le modèle enregistré conserve les contributions retenues, les contributions rejetées et la raison numérique de chaque rejet.
 
-Le système permet ainsi de comparer une agrégation robuste à FedAvg dans les mêmes conditions expérimentales. Cette fonction illustre la détection d'un empoisonnement manifeste, mais ne constitue pas une garantie générale contre les attaques collusives, discrètes ou fondées sur de fausses déclarations de volume.
+Le système permet ainsi de comparer une agrégation robuste à FedAvg dans les mêmes conditions expérimentales. Pour les réseaux, la comparaison porte sur les paramètres. Deux forêts d'arbres n'ont pas de distance naturelle : pour XGBoost, elle porte sur leurs prédictions pour les mêmes cas de validation du serveur.
+
+Cette fonction illustre la détection d'un empoisonnement manifeste, mais ne constitue pas une garantie générale contre les attaques collusives, discrètes ou fondées sur de fausses déclarations de volume.
 
 ### Registre de provenance
 
@@ -52,10 +55,12 @@ décision et explication
 
 Chaque enregistrement possède un identifiant stable, un parent et des références vers les éléments nécessaires à sa vérification. La provenance peut être parcourue depuis une décision jusqu'au modèle, aux contributions et au modèle initial.
 
-FedTrace propose deux adaptateurs de registre :
+FedTrace propose deux registres derrière la même interface :
 
-- un registre local persistant fondé sur SQLite et chaîné par empreintes ;
-- un registre EVM de développement utilisant le contrat Solidity `FedTrace`.
+- par défaut, une blockchain Hyperledger Besu à quatre validateurs (consensus QBFT), avec le contrat Solidity `FedTrace` ;
+- un simulateur local fondé sur SQLite et chaîné par empreintes, pour les tests sans Docker.
+
+La blockchain continue de fonctionner si un validateur sur quatre s'arrête. Au-delà, elle se bloque sans rien falsifier : les preuves attendent et les prédictions sont refusées jusqu'au retour des validateurs. Voir [le réseau Besu](BESU.md).
 
 Le contrat vérifie les rôles, les signatures, les parents, les rounds, les références, les doublons et la cohérence structurelle des preuves soumises par la passerelle autorisée.
 
@@ -81,7 +86,7 @@ Pour chaque décision synthétique, FedTrace conserve :
 - l'empreinte des octets exacts de l'explication ;
 - la référence vers la preuve du modèle.
 
-L'explication reprend le calcul de la régression logistique, notamment le biais, les produits valeur-coefficient et le logit total. Elle décrit le calcul effectué, sans prétendre fournir une explication causale ou médicale.
+L'explication indique combien chaque variable a poussé le résultat vers le haut ou vers le bas, à partir d'une valeur de départ. La méthode dépend du modèle : gradients intégrés pour les réseaux et la régression, TreeSHAP pour les arbres. La valeur de départ et les parts, additionnées, redonnent le logit. Elle décrit le calcul effectué, sans prétendre fournir une explication causale ou médicale.
 
 Une modification de l'explication hors registre est détectable grâce à son empreinte. La vérification contrôle à la fois le modèle référencé et le contenu de l'explication.
 
@@ -103,7 +108,8 @@ L'interface web française présente les informations fonctionnelles du processu
 
 - vue d'ensemble de l'expérience et de l'état du registre ;
 - contributions et volumes déclarés par clinique ;
-- modèles, stratégies d'agrégation et métriques ;
+- modèles, stratégies d'agrégation et métriques (AUC, sensibilité, spécificité, exactitude) ;
+- état de la blockchain : dernier bloc, validateurs connectés, contrat ;
 - arbre de provenance dépliable ;
 - décisions et vérification des explications ;
 - registre, reçus et éléments en attente de reprise ;
@@ -133,7 +139,8 @@ Le prototype ne fournit pas :
 - de chiffrement applicatif des données au repos ;
 - de confidentialité différentielle ou d'agrégation sécurisée ;
 - de PKI hospitalière, de rotation ou de révocation clinique des clés ;
-- de consensus distribué ou de tolérance aux fautes entre établissements ;
+- de validateurs hébergés par des établissements indépendants : les quatre tournent sur la même machine ;
+- de protection contre un validateur ou une passerelle malveillants ;
 - de preuve indépendante de la taille des cohortes ;
 - de protection contre un dépositaire local compromis.
 

@@ -18,8 +18,9 @@ contract FedTrace {
         Input fields;
         bytes payload;
         bytes signature;
-        address author;
-        uint64 timestamp;
+        address author; // shares one storage slot with the two numbers below
+        uint48 timestamp;
+        uint48 blockNumber; // where to find the Anchored event without scanning the chain
     }
     address public immutable gateway;
     mapping(address => uint8) public roles; // 1 clinic, 2 server
@@ -62,7 +63,7 @@ contract FedTrace {
                 }
             }
         }
-        data[f.id] = Record(f,payload,signature,author,uint64(block.timestamp));
+        data[f.id] = Record(f,payload,signature,author,uint48(block.timestamp),uint48(block.number));
         ids.push(f.id); histories[f.logicalKey].push(f.id);
         emit Anchored(f.id,f.logicalKey,f.kind,payloadHash);
     }

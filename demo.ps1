@@ -12,7 +12,15 @@ if (-not (Test-Path -LiteralPath 'frontend/dist/index.html')) {
     if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed' }
     Pop-Location
 }
-$env:FEDTRACE_DEMO = '1'
+if (-not (Test-Path -LiteralPath 'contracts/artifacts/FedTrace.json')) {
+    Push-Location contracts
+    npm ci
+    npm run compile
+    if ($LASTEXITCODE -ne 0) { throw 'Contract compilation failed' }
+    Pop-Location
+}
+& .venv/Scripts/python -m scripts.network
+if ($LASTEXITCODE -ne 0) { throw 'Blockchain network failed. Is Docker Desktop running?' }
 & .venv/Scripts/python -m fedtrace.cli demo
 if ($LASTEXITCODE -ne 0) { throw 'Demonstration failed' }
 & .venv/Scripts/python -m fedtrace.cli serve

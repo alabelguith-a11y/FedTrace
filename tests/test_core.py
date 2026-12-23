@@ -1,5 +1,6 @@
 import copy
 import json
+import os
 import subprocess
 import sys
 import numpy as np
@@ -9,13 +10,14 @@ from fedtrace.storage import Store
 from fedtrace.service import Service
 from fedtrace.identity import identity, sign
 from fedtrace.ledger import body, Unavailable
-from fedtrace.federation import initial, aggregate, partition, dataset
+from fedtrace.federation import aggregate, split
+from fedtrace.models import FAMILIES
 
 
-@pytest.fixture(scope='module')
-def trained(tmp_path_factory):
+@pytest.fixture(scope='module',params=FAMILIES)
+def trained(tmp_path_factory,request):
     s=Service(tmp_path_factory.mktemp('trained'))
-    s.run(rounds=2,epochs=2,poison=True,experiment='test')
+    s.run(model=request.param,rounds=2,epochs=2,poison=True,experiment='test')
     return s
 
 
@@ -73,6 +75,55 @@ def test_nominal_provenance_and_processes(trained):
         assert all(s.ledger.get(r)['receipt']['sequence']<model['receipt']['sequence'] for r in model['body']['accepted']+list(model['body']['rejected']))
 
 
+def test_model_family_is_anchored_and_explained(trained):
+    family=trained.store.get('experiment:test')['model']
+    d=trained.infer([.4,-.3,.8,.2,-.1,.5])
+    chain=[r['body'] for r in trained.ledger.history('test:model')]
+    assert [b['configuration']['model'] for b in chain]==[family]*3
+    assert {'auc','sensitivity','specificity'}<=set(chain[-1]['metrics']['test'])
+    assert trained.ledger.get('test:r1:clinic-1')['body']['training']['model']==family
+    e=d['explanation']
+    assert e['model']==family and e['method']==('tree_shap' if family=='xgboost' else 'integrated_gradients')
+    assert e['intercept']+sum(f['value'] for f in e['features'])==pytest.approx(e['logit'],abs=.01)
+    assert d['probability']==pytest.approx(1/(1+np.exp(-e['logit'])))
+
+
+def test_default_case_is_one_no_clinic_trained_on(trained):
+    d=trained.infer()
+    case=json.loads(trained.store.path(d['path']).with_name('case.json').read_text())
+    assert d['state']=='confirmed'
+    np.testing.assert_allclose(case['features'],split(trained.store.get('experiment:test'))['test'][0][0])
+
+
+def test_unknown_model_is_refused(tmp_path):
+    with pytest.raises(ValueError,match='invalid_model'):Service(tmp_path).configure(model='oracle')
+
+
+def test_model_anchored_without_its_family_is_refused(tmp_path):
+    s=Service(tmp_path);weights={'bias':np.zeros(1,dtype='float32')}
+    b=body('model','old','server','old',0,hash=model_hash(weights),parent=None,accepted=[],rejected={},
+           strategy='initial',configuration={},metrics={})
+    s.ledger.anchor(sign(b,identity(tmp_path,'server')))
+    s.store.put('deployed',{'path':s.store.save_model('old.npz',weights),'record':'old','hash':b['hash']})
+    with pytest.raises(ValueError,match='uncertified'):s.infer([0]*6)
+
+
+def test_blockchain_is_the_default_ledger(tmp_path,monkeypatch):
+    monkeypatch.delenv('FEDTRACE_LEDGER')
+    monkeypatch.setenv('FEDTRACE_EVM_DEPLOYMENT',str(tmp_path/'missing.json'))
+    with pytest.raises(Unavailable,match='scripts.network'):Service(tmp_path)
+
+
+@pytest.mark.parametrize('network',['never_deployed','stopped'])
+def test_cli_says_how_to_start_a_missing_network(tmp_path,network):
+    env={k:v for k,v in os.environ.items() if k!='FEDTRACE_LEDGER'}
+    env['FEDTRACE_EVM_DEPLOYMENT']=str(tmp_path/'deployment.json')
+    if network=='stopped':
+        (tmp_path/'deployment.json').write_text(json.dumps({'rpc':['http://127.0.0.1:9'],'address':'0x'+'00'*20,'key':'0x'+'11'*32}))
+    r=subprocess.run([sys.executable,'-m','fedtrace.cli','demo','--home',str(tmp_path)],env=env,capture_output=True,text=True)
+    assert r.returncode==1 and 'python -m scripts.network' in r.stderr and 'Traceback' not in r.stderr
+
+
 def test_explanation_tamper(trained):
     d=trained.infer([0]*6)
     p=trained.store.path(d['path'])
@@ -87,7 +138,8 @@ def test_uncertified_and_outage_gate(trained):
         (s.store.home/'ledger.offline').touch()
         try:s.infer([0]*6)
         finally:(s.store.home/'ledger.offline').unlink()
-    weights=s.store.load_model(deployed['path']);weights['bias']+=10
+    weights=s.store.load_model(deployed['path'])
+    name=next(k for k,v in weights.items() if v.dtype.kind=='f');weights[name]=weights[name]+10
     s.store.save_model('substituted.npz',weights)
     s.store.put('deployed',{**deployed,'path':'substituted.npz'})
     try:
@@ -100,8 +152,9 @@ def test_poison_same_updates(trained):
     workers=s.store.get('test:r1:workers')
     updates=[s.store.load_model(w['artifact']) for w in workers]
     counts=[w['envelope']['body']['samples'] for w in workers]
-    _,a,rejected=aggregate(updates,counts,'robust')
-    _,b,r=aggregate(updates,counts,'fedavg')
+    c,parent=s.store.get('experiment:test'),s.store.load_model('test/root.npz')
+    _,a,rejected=aggregate(parent,updates,counts,c)
+    _,b,r=aggregate(parent,updates,counts,c,'fedavg')
     assert 2 not in a and 2 in rejected and b==[0,1,2] and not r
     assert len(s.ledger.get('test:r1:model')['body']['rejected'])==1
 
@@ -207,21 +260,11 @@ def test_api_auth_and_demo_guards(tmp_path,monkeypatch):
     monkeypatch.setattr(api,'HOME',str(tmp_path))
     monkeypatch.setattr(api,'DEMO',False)
     client=TestClient(api.app)
-    assert client.get('/api/status').status_code==200
+    assert client.get('/api/status').json()['network'] is None
     assert client.post('/api/experiments',json={}).status_code==401
     token=Service(tmp_path).store.get('api_token')
     headers={'Authorization':'Bearer '+token}
     assert client.post('/api/demo/ledger/offline',json={},headers=headers).status_code==403
-    assert client.post('/api/diagnose',json={'features':[0]*6},headers=headers).json()['detail']['reason']=='uncertified_model'
+    for case in ({},{'features':[0]*6}):
+        assert client.post('/api/diagnose',json=case,headers=headers).json()['detail']['reason']=='uncertified_model'
     assert client.post('/api/diagnose',json={'features':[0]*6,'clinic':'clinic-2'},headers=headers).status_code==422
-
-
-@pytest.mark.parametrize('non_iid',[True,False])
-def test_single_cohort_partition(non_iid):
-    parts=[partition(42,3,i,6,non_iid) for i in range(3)]
-    assert [len(y) for _,y in parts]==[96,128,160]
-    rows={r.tobytes() for x,_ in parts for r in x}
-    cohort,_=dataset(42,384,6)
-    assert rows=={r.tobytes() for r in cohort}
-    if non_iid:
-        assert parts[0][0].sum(1).mean()<parts[2][0].sum(1).mean()

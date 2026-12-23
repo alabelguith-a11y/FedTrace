@@ -1,0 +1,40 @@
+# Laboratory consortium: four QBFT validators, one per organisation (server + three clinics).
+# Start with `python -m scripts.network`, which first creates their keys in runtime/besu.
+name: fedtrace
+
+x-validator: &validator
+  image: hyperledger/besu:26.12.1
+  user: "${FEDTRACE_UID:-1000}:${FEDTRACE_GID:-1000}"  # owner of runtime/besu, keys are 0600
+  command: [--config-file=/network/besu.toml]
+  logging:
+    options: {max-size: 5m}
+
+services:
+  validator-1:
+    <<: *validator
+    environment: {BESU_OPTS: -Xmx384m, BESU_P2P_HOST: 10.77.0.11}
+    ports: ["127.0.0.1:8545:8545"]
+    volumes: [".:/network:ro", {type: bind, source: ../runtime/besu/validator-1, target: /data, bind: {create_host_path: false}}]
+    networks: {consortium: {ipv4_address: 10.77.0.11}}
+  validator-2:
+    <<: *validator
+    environment: {BESU_OPTS: -Xmx384m, BESU_P2P_HOST: 10.77.0.12}
+    ports: ["127.0.0.1:8546:8545"]
+    volumes: [".:/network:ro", {type: bind, source: ../runtime/besu/validator-2, target: /data, bind: {create_host_path: false}}]
+    networks: {consortium: {ipv4_address: 10.77.0.12}}
+  validator-3:
+    <<: *validator
+    environment: {BESU_OPTS: -Xmx384m, BESU_P2P_HOST: 10.77.0.13}
+    ports: ["127.0.0.1:8547:8545"]
+    volumes: [".:/network:ro", {type: bind, source: ../runtime/besu/validator-3, target: /data, bind: {create_host_path: false}}]
+    networks: {consortium: {ipv4_address: 10.77.0.13}}
+  validator-4:
+    <<: *validator
+    environment: {BESU_OPTS: -Xmx384m, BESU_P2P_HOST: 10.77.0.14}
+    ports: ["127.0.0.1:8548:8545"]
+    volumes: [".:/network:ro", {type: bind, source: ../runtime/besu/validator-4, target: /data, bind: {create_host_path: false}}]
+    networks: {consortium: {ipv4_address: 10.77.0.14}}
+
+networks:
+  consortium:
+    ipam: {config: [{subnet: 10.77.0.0/24}]}

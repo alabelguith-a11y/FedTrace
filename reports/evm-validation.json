@@ -1,101 +1,109 @@
 {
-  "adapter": "evm-dev-chain",
+  "adapter": "besu-qbft",
   "chain_id": 1337,
-  "contract": "0x7a09F83965Dc1726c256CBfe1073f10Fb26c0058",
+  "block": 859,
+  "contract": "0x061fe61C044A4EAAe68f205B27b4D535BEA4FF99",
+  "validators": [
+    "0x4de9cb358dc79ef4c9dcc1a5926bc7b326d00eac",
+    "0x5e1be6a60651588589dcda53f76ef0b01c76c4c9",
+    "0x8db48dcbebcad4ce0bf58635b9f759c03ca0ff17",
+    "0xc40c8ef7fe2a948f500e308a24290bd5e2a08871"
+  ],
+  "connected": 4,
   "record_count": 10,
-  "verified_decision": "bccae8b04cf94a87bb23058104503c75",
+  "verified_decision": "be08de0e11f94752ab98334921943fda",
   "complete_model_history": 3,
   "contract_verify_decision": true,
   "receipts": [
     {
-      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r0:model",
+      "record": "evm63a373d3b7834c4ea732b12ae1db5d30:r0:model",
       "kind": "model",
-      "id": "4a0aaf24dde40b2a4c5eafaea2b73cd8daa447c8997b9663939ede7a43a263ca",
-      "block": 4,
+      "id": "702de0d73f0a902cd459dcdfdfa355a64847cd8332168d3962766217953f3a0b",
+      "block": 842,
       "confirmed": true,
-      "adapter": "evm-dev-chain",
-      "gas_used": 695569
+      "adapter": "besu-qbft",
+      "gas_used": 701047
     },
     {
-      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r1:clinic-1",
+      "record": "evm63a373d3b7834c4ea732b12ae1db5d30:r1:clinic-1",
       "kind": "contribution",
-      "id": "2ac6cd053a3e3370d048c7d614669ee2a11d323b868be11139a6fefc223bd4fb",
-      "block": 6,
+      "id": "10fde55ea76279f787fb0e553af4a90614e4b041b958309d6741ef4926fc49fb",
+      "block": 846,
       "confirmed": true,
-      "adapter": "evm-dev-chain",
-      "gas_used": 864787
+      "adapter": "besu-qbft",
+      "gas_used": 910044
     },
     {
-      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r1:clinic-2",
+      "record": "evm63a373d3b7834c4ea732b12ae1db5d30:r1:clinic-2",
       "kind": "contribution",
-      "id": "5257f74405d93f31f8b12e37713a2c0510b78ab144fdeafd17468d8df3e0a4b4",
-      "block": 8,
+      "id": "9cdd860c53dd89ff98f8a23a249056225db843cf2ab91063614f6191a576cd20",
+      "block": 848,
       "confirmed": true,
-      "adapter": "evm-dev-chain",
-      "gas_used": 887360
+      "adapter": "besu-qbft",
+      "gas_used": 910034
     },
     {
-      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r1:clinic-3",
+      "record": "evm63a373d3b7834c4ea732b12ae1db5d30:r1:clinic-3",
       "kind": "contribution",
-      "id": "ef707865e1c9b712cbb1ad09ba593f24c9e37726bd8d7a560926c72a20d1833b",
-      "block": 10,
+      "id": "40f9667ca881a5c88bbdd535972831569a59d55d96728e2326bcf9d6eb7d94a2",
+      "block": 850,
       "confirmed": true,
-      "adapter": "evm-dev-chain",
-      "gas_used": 864751
+      "adapter": "besu-qbft",
+      "gas_used": 910046
     },
     {
-      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r1:model",
+      "record": "evm63a373d3b7834c4ea732b12ae1db5d30:r1:model",
       "kind": "model",
-      "id": "2b98a9f7776d69b3aae158ebcc9d10ffdbea3740b842cbc47bf5d408d903c45f",
-      "block": 11,
+      "id": "1c270166e1976f32848190d782e4f7e74d3222dc473bf1e3a20b063cda12c6a6",
+      "block": 851,
       "confirmed": true,
-      "adapter": "evm-dev-chain",
-      "gas_used": 1058837
+      "adapter": "besu-qbft",
+      "gas_used": 1217697
     },
     {
-      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r2:clinic-1",
+      "record": "evm63a373d3b7834c4ea732b12ae1db5d30:r2:clinic-1",
       "kind": "contribution",
-      "id": "4e3bedd6de66ea7b98ceba3916edbc71e8760a4f576b6002412fd190f88ae529",
-      "block": 12,
+      "id": "0cef2999c659bf537527110fdc0d2b42c79cf1a4300b3b1da73a96868bfd9f51",
+      "block": 854,
       "confirmed": true,
-      "adapter": "evm-dev-chain",
-      "gas_used": 847711
+      "adapter": "besu-qbft",
+      "gas_used": 892944
     },
     {
-      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r2:clinic-2",
+      "record": "evm63a373d3b7834c4ea732b12ae1db5d30:r2:clinic-2",
       "kind": "contribution",
-      "id": "f81c16ebe3037f607f8113562c3d9bbf10087fb3625ac812a1cb57f19519223f",
-      "block": 13,
+      "id": "03e8a6029fb762d9c4c79cf5e54d07431f1f8c2b5127b9c39bd1b4e3e491e3e5",
+      "block": 855,
       "confirmed": true,
-      "adapter": "evm-dev-chain",
-      "gas_used": 870236
+      "adapter": "besu-qbft",
+      "gas_used": 892968
     },
     {
-      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r2:clinic-3",
+      "record": "evm63a373d3b7834c4ea732b12ae1db5d30:r2:clinic-3",
       "kind": "contribution",
-      "id": "b8988f2adc2dfd9e8d310329108f8f0d0ab8605ca738299f13c7a1827e17e5e0",
-      "block": 14,
+      "id": "bdf44aac5b5ecc63386ef78e01649789152cace3d9201d0fda34a2b4ebc0987f",
+      "block": 856,
       "confirmed": true,
-      "adapter": "evm-dev-chain",
-      "gas_used": 847651
+      "adapter": "besu-qbft",
+      "gas_used": 892946
     },
     {
-      "record": "evm3d25fc6a9daa43b09d01c3c166ac5808:r2:model",
+      "record": "evm63a373d3b7834c4ea732b12ae1db5d30:r2:model",
       "kind": "model",
-      "id": "e83de1f036ca241d806d62ced26adf37314f1dfa90eb16f170d12bcfeaeb5869",
-      "block": 15,
+      "id": "560a4bf31fee0f69caf8dd02aab50939216987b3617350cc1cb6af9f2571eee3",
+      "block": 857,
       "confirmed": true,
-      "adapter": "evm-dev-chain",
-      "gas_used": 1058835
+      "adapter": "besu-qbft",
+      "gas_used": 1217421
     },
     {
-      "record": "bccae8b04cf94a87bb23058104503c75",
+      "record": "be08de0e11f94752ab98334921943fda",
       "kind": "decision",
-      "id": "18f3ee3ec0086a4428fd489d16223a105d522d086559e07160dffed991c99e66",
-      "block": 16,
+      "id": "1301fec884c926f40a83fab29ef935095e749b49159124bfdb29e1ccecc788b3",
+      "block": 858,
       "confirmed": true,
-      "adapter": "evm-dev-chain",
-      "gas_used": 818989
+      "adapter": "besu-qbft",
+      "gas_used": 818921
     }
   ]
 }

@@ -19,12 +19,19 @@ import "./style.css";
 
 type RecordData = {
   body: Record<string, any>;
-  receipt: { id: string; confirmed: boolean; adapter: string };
+  receipt: { id: string; confirmed: boolean; adapter: string; block?: number };
 };
 type TreeData = { record: RecordData; children: TreeData[] };
 type Status = {
   ledger: string;
   adapter: string;
+  network: {
+    chain_id: number;
+    block: number;
+    contract: string;
+    validators: string[];
+    connected: number;
+  } | null;
   job: any;
   deployed: any;
   certification: string;
@@ -34,6 +41,11 @@ type Status = {
   notice: string;
   demo: boolean;
   worker_error: string | null;
+};
+const families: Record<string, string> = {
+  mlp: "Réseau de neurones (MLP)",
+  xgboost: "Arbres boostés (XGBoost)",
+  logistic: "Régression logistique",
 };
 const Icon = ({ kind }: { kind: string }) =>
   kind === "model" ? (
@@ -99,6 +111,7 @@ function App() {
     [tab, setTab] = useState("Vue d’ensemble"),
     [busy, setBusy] = useState(false),
     [token, setToken] = useState(""),
+    [model, setModel] = useState("mlp"),
     [strategy, setStrategy] = useState("robust"),
     [poison, setPoison] = useState(false),
     [tree, setTree] = useState<TreeData | null>(null),
@@ -229,6 +242,7 @@ function App() {
                 "dot " + (status?.ledger === "available" ? "green" : "amber")
               }
             />
+            {status?.network && "Bloc " + status.network.block + " · "}
             {status ? stateLabel(status.ledger) : "Connexion…"}
             <span className="avatar">AS</span>
           </div>
@@ -413,20 +427,25 @@ function App() {
                                 ? "Moyenne pondérée"
                                 : "Modèle initial"}
                           </h3>
+                          <p>{families[latest.body.configuration.model]}</p>
                           <p className="muted">
                             Empreinte SHA-256 des poids canoniques
                           </p>
                           <Hash value={latest.body.hash} />
-                          <div className="metric">
-                            <span>Exactitude · test synthétique</span>
-                            <strong>
-                              {latest.body.metrics.test
-                                ? (
-                                    latest.body.metrics.test.accuracy * 100
-                                  ).toFixed(1) + " %"
-                                : "—"}
-                            </strong>
-                          </div>
+                          {[
+                            ["AUC", "auc"],
+                            ["Sensibilité", "sensitivity"],
+                            ["Spécificité", "specificity"],
+                            ["Exactitude", "accuracy"],
+                          ].map(([label, key]) => (
+                            <div className="metric" key={key}>
+                              <span>{label} · test synthétique</span>
+                              <strong>
+                                {latest.body.metrics.test?.[key]?.toFixed(3) ??
+                                  "—"}
+                              </strong>
+                            </div>
+                          ))}
                           <div className="metric">
                             <span>Contributions retenues / rejetées</span>
                             <strong>
@@ -521,6 +540,9 @@ function App() {
                                   </td>
                                   <td>
                                     <Hash value={r.receipt.id} />
+                                    {r.receipt.block && (
+                                      <small>Bloc {r.receipt.block}</small>
+                                    )}
                                   </td>
                                 </tr>
                               );
@@ -583,20 +605,17 @@ function App() {
                 <section className="panel">
                   <h2>Soumettre un cas synthétique</h2>
                   <p>
-                    Six valeurs standardisées fixes : 0,4 ; −0,3 ; 0,8 ; 0,2 ;
-                    −0,1 ; 0,5. La contribution de chaque variable au logit
-                    constitue l’explication exacte remise.
+                    Un cas que le serveur garde pour noter le modèle, jamais vu
+                    par une clinique. L’explication remise donne la part de
+                    chaque variable dans le logit : gradients intégrés ou
+                    TreeSHAP selon le modèle certifié.
                   </p>
                   <button
                     className="primary"
                     disabled={busy || !status.deployed}
                     onClick={() =>
                       action(async () => {
-                        setDecision(
-                          await api("diagnose", {
-                            features: [0.4, -0.3, 0.8, 0.2, -0.1, 0.5],
-                          }),
-                        );
+                        setDecision(await api("diagnose", {}));
                         setVerified(null);
                       })
                     }
@@ -656,6 +675,25 @@ function App() {
                     à 60 secondes. Un ancrage soumis reste non certifié jusqu’à
                     confirmation.
                   </p>
+                  {status.network && (
+                    <>
+                      <div className="metric">
+                        <span>Dernier bloc · chaîne {status.network.chain_id}</span>
+                        <strong>{status.network.block}</strong>
+                      </div>
+                      <div className="metric">
+                        <span>Validateurs connectés</span>
+                        <strong>
+                          {status.network.connected} /{" "}
+                          {status.network.validators.length}
+                        </strong>
+                      </div>
+                      <div className="metric">
+                        <span>Contrat</span>
+                        <Hash value={status.network.contract} />
+                      </div>
+                    </>
+                  )}
                   {status.demo && (
                     <div className="controls">
                       <button
@@ -748,8 +786,23 @@ function App() {
               <section className="panel configuration">
                 <div>
                   <h2>Lancer une expérience</h2>
-                  <p>3 cliniques · 3 rounds · 6 époques · graine 42</p>
+                  <p>
+                    3 cliniques · 3 rounds · 6 époques (ou arbres) · graine 42
+                  </p>
                 </div>
+                <label>
+                  Modèle
+                  <select
+                    value={model}
+                    onChange={(e) => setModel(e.target.value)}
+                  >
+                    {Object.entries(families).map(([id, name]) => (
+                      <option key={id} value={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <label>
                   Stratégie
                   <select
@@ -774,7 +827,9 @@ function App() {
                   className="primary"
                   disabled={busy || !!(job && job.state !== "complete")}
                   onClick={() =>
-                    action(() => api("experiments", { strategy, poison }))
+                    action(() =>
+                      api("experiments", { model, strategy, poison }),
+                    )
                   }
                 >
                   <Play size={16} />

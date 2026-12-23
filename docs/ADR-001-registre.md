@@ -12,7 +12,9 @@ La spécification Projet 5 est la source des exigences. Les bibliothèques et fo
 | Débit | À mesurer sur ce poste | Dépend du consensus et du réseau | Dépend du réseau et de la charge |
 | Coût | Disque et CPU | Infrastructure et exploitation | Gaz et infrastructure RPC |
 
-Décision : valider le parcours complet sur SQLite puis conserver la même interface pour un contrat EVM. Ganache est un nœud de développement local ; il ne constitue pas un consortium distribué. Besu QBFT est la cible de déploiement permissionné, dont la mise en production n'est pas revendiquée ici. Aucun frais public n'est engagé.
+Décision initiale : valider le parcours complet sur SQLite, puis conserver la même interface pour un contrat EVM, d'abord sur un nœud de développement Ganache.
+
+Décision du 23 décembre 2026 : **Besu QBFT devient le registre par défaut**, avec quatre validateurs dans Docker, et Ganache est retiré. Un nœud unique qui mine à la demande ne montrait ni consensus, ni panne de validateur, ni finalité. Besu a été préféré à Fabric parce qu'il exécute le contrat Solidity existant sans réécriture. Une chaîne publique reste écartée : métadonnées visibles de tous et frais réels. Le registre SQLite est conservé comme simulateur, pour des tests rapides sans Docker (`FEDTRACE_LEDGER=local`). Voir [le réseau Besu](BESU.md).
 
 Le contrat EVM authentifie une signature secp256k1 sur le SHA-256 des octets JSON canoniques, vérifie les dépendances structurées, garde les octets de métadonnées et émet un événement. Le relais autorisé reste responsable de la cohérence entre JSON et champs structurés et des règles métier détaillées ; ce périmètre de confiance est explicite. Le registre local est modifiable par son administrateur : le chaînage détecte des modifications sans engagement externe, mais ne protège pas contre une réécriture totale.
 

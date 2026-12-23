@@ -1,14 +1,15 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import ganache from 'ganache';
 import {ethers} from 'ethers';
 import './compile.mjs';
+// Runs on the Besu consortium started by `python -m scripts.network`, on a fresh contract.
+const deployment=JSON.parse(fs.readFileSync(new URL('../runtime/besu/deployment.json',import.meta.url)));
 test('contract enforces gateway, signatures, roots, references, duplicates and history',async()=>{
- const engine=ganache.provider({logging:{quiet:true},chain:{hardfork:'shanghai'}});
+ const provider=new ethers.JsonRpcProvider(deployment.rpc[0],undefined,{pollingInterval:250,cacheTimeout:-1});
  try{
- const provider=new ethers.BrowserProvider(engine);
- const gateway=await provider.getSigner(0),other=await provider.getSigner(1),author=ethers.Wallet.createRandom();
+ const gateway=new ethers.Wallet(deployment.key,provider),other=ethers.Wallet.createRandom(provider),author=ethers.Wallet.createRandom();
+ await assert.rejects(()=>other.sendTransaction({to:gateway.address,gasLimit:21000,gasPrice:0}),/not authorized/);
  const artifact=JSON.parse(fs.readFileSync(new URL('./artifacts/FedTrace.json',import.meta.url)));
  const contract=await new ethers.ContractFactory(artifact.abi,artifact.bytecode,gateway).deploy();await contract.waitForDeployment();
  const hash=s=>ethers.sha256(ethers.toUtf8Bytes(s));
@@ -17,7 +18,8 @@ test('contract enforces gateway, signatures, roots, references, duplicates and h
  const payload=ethers.toUtf8Bytes('{"schema":1}'),signature=await author.signMessage(ethers.getBytes(ethers.sha256(payload)));
  const root=[hash('root'),hash('history'),hash('experiment'),0,2,ethers.ZeroHash,hash('weights'),ethers.ZeroHash,[]];
  await assert.rejects(()=>contract.connect(other).anchor(root,payload,signature));
- await (await contract.anchor(root,payload,signature)).wait();
+ const mined=await (await contract.anchor(root,payload,signature)).wait();
+ assert.equal((await contract.get(root[0])).blockNumber,BigInt(mined.blockNumber));
  assert.equal(await contract.verifyModel(root[0],root[6]),true);
  await (await contract.anchor(root,payload,signature)).wait();assert.equal(await contract.count(),1n);
  await assert.rejects(()=>contract.anchor(root,ethers.toUtf8Bytes('changed'),signature));
@@ -33,5 +35,5 @@ test('contract enforces gateway, signatures, roots, references, duplicates and h
  await (await contract.anchor(decision,payload,clinicSignature)).wait();
  assert.equal(await contract.verifyDecision(decision[0],root[6],hash('explanation')),true);
  assert.equal(await contract.verifyDecision(decision[0],root[6],hash('changed explanation')),false);
- }finally{await engine.disconnect()}
+ }finally{provider.destroy()}
 });

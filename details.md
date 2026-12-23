@@ -27,11 +27,14 @@ FedTrace répond à ces quatre questions.
 |---|---|
 | **Apprentissage fédéré** | Chaque clinique entraîne le modèle chez elle et n'envoie que la « modification » (pas ses données). |
 | **Round** | Un tour d'entraînement : chaque clinique s'entraîne, puis on fusionne les résultats. |
-| **Delta** | La différence entre les poids après entraînement local et les poids reçus au départ. C'est ce que la clinique envoie. |
-| **Agrégation** | La fusion des deltas en un nouveau modèle global. |
+| **Mise à jour** | Ce que la clinique envoie : la différence entre ses poids après et avant l'entraînement local, ou les arbres qu'elle a ajoutés. |
+| **Agrégation** | La fusion des mises à jour en un nouveau modèle global. |
 | **Empreinte (hash SHA-256)** | Une « empreinte digitale » de 64 caractères. Si on change un seul octet, l'empreinte change complètement. |
 | **Signature** | Une preuve mathématique qu'un message vient du détenteur d'une clé précise (ici clé secp256k1, comme Ethereum). |
 | **Registre (ledger)** | Un journal où l'on ajoute des preuves sans pouvoir les effacer discrètement. |
+| **Blockchain de consortium** | Un registre copié chez plusieurs organisations connues, qui se mettent d'accord sur chaque ajout. Fermée au public, sans monnaie. |
+| **Validateur** | Un nœud qui garde une copie de la chaîne et vote les nouveaux blocs. Ici, un par organisation : le serveur et trois cliniques. |
+| **QBFT** | La règle de vote : un bloc est accepté quand 3 validateurs sur 4 sont d'accord, et il est alors définitif. |
 | **Ancrage** | Le fait d'écrire une preuve dans le registre. |
 | **Outbox** | Une file d'attente sur disque qui garde les preuves à envoyer, même si le serveur plante. |
 | **Certification** | Vérifier, avant chaque utilisation, que le modèle est exactement celui enregistré dans le registre. |
@@ -40,17 +43,17 @@ FedTrace répond à ces quatre questions.
 ## 4. Comment ça marche, étape par étape
 
 ```text
-Modèle initial (round 0, poids à zéro)  ── ancré dans le registre
+Modèle initial (round 0)  ── ancré dans le registre
         │
         ▼
 Chaque clinique (processus Python séparé) :
-   entraîne localement → calcule son delta → hache → signe
+   entraîne localement → calcule sa mise à jour → hache → signe
         │
         ▼
-Outbox : envoie les 3 contributions au registre et attend la confirmation
+Outbox : envoie les 3 contributions à la blockchain et attend la confirmation
         │
         ▼
-Serveur : vérifie les deltas → agrège (FedAvg ou robuste)
+Serveur : vérifie les mises à jour → agrège (FedAvg ou robuste)
         │
         ▼
 Nouveau modèle ancré (avec son parent, contributions acceptées/rejetées, métriques)
@@ -77,26 +80,58 @@ Règles importantes :
 |---|---|---|
 | Canonicalisation | Transformer poids et métadonnées en octets toujours identiques, puis hacher | `fedtrace/canonical.py` |
 | Identité | Clés et signatures secp256k1 | `fedtrace/identity.py` |
-| Registres | Registre local SQLite et adaptateur blockchain EVM | `fedtrace/ledger.py`, `fedtrace/evm.py` |
+| Blockchain | Quatre validateurs Besu dans Docker, et leur démarrage | `network/`, `scripts/network.py` |
+| Client de la blockchain | Transactions, choix d'un validateur vivant, relecture des preuves | `fedtrace/evm.py` |
+| Simulateur | Registre SQLite pour les tests sans Docker | `fedtrace/ledger.py` |
 | Outbox et service | Reprise après panne, portes de confirmation, orchestration | `fedtrace/outbox.py`, `fedtrace/service.py` |
-| Fédération | Processus cliniques PyTorch et agrégateurs | `fedtrace/federation.py` |
+| Modèles | Entraînement, fusion et explication des trois familles | `fedtrace/models.py` |
+| Fédération | Données, processus cliniques et agrégateurs | `fedtrace/federation.py` |
 | API et CLI | Serveur FastAPI et commandes | `fedtrace/api.py`, `fedtrace/cli.py` |
 | Interface | Console web React en français | `frontend/` |
-| Contrat | Contrat Solidity `FedTrace` | `contracts/` |
+| Contrat | Contrat Solidity `FedTrace`, exécuté par chaque validateur | `contracts/` |
 | Scénarios et tests | Démonstrations et vérifications | `scripts/`, `tests/` |
-| Données locales | Clés, modèles, cas, bases (jamais dans Git) | `runtime/` |
+| Données locales | Clés, chaîne, modèles, cas, bases (jamais dans Git) | `runtime/` |
 
-Schémas complets : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Schémas complets : `architecture.drawio` (composants et flux de données) et [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## 6. Les données et le modèle
+## 6. Les données et les modèles
 
-- **Une seule cohorte synthétique** de 384 cas, **découpée artificiellement** entre les cliniques (comme le demande le cahier des charges §12).
-- **3 cliniques** par défaut, qui reçoivent 96, 128 et 160 cas (tailles inégales, sans recouvrement).
-- Découpage local : 60 % entraînement, 20 % validation, 20 % test.
-- **6 variables** inventées (inflammation, auto-anticorps, fatigue, douleur, marqueur, âge) — les noms sont décoratifs, les valeurs sont aléatoires.
+**Les données**
+- **Une seule cohorte synthétique** de 1 200 cas, **découpée artificiellement** entre les cliniques (comme le demande le cahier des charges §12).
+- Le serveur en garde 360 (30 %) pour noter les modèles : les cliniques ne s'en servent jamais.
+- **3 cliniques** par défaut, qui reçoivent 210, 280 et 350 cas (tailles inégales, sans recouvrement), découpés en 60 % entraînement, 20 % validation, 20 % test.
+- **6 variables** inventées (inflammation, auto-anticorps, fatigue, douleur, marqueur, âge) : les noms sont décoratifs, les valeurs sont aléatoires.
 - Données **non IID** : la cohorte est triée selon un score bruité avant d'être découpée, donc chaque clinique reçoit une sous-population un peu différente (comme dans la vraie vie, chaque hôpital a des patients différents).
-- Modèle : **régression logistique** PyTorch, poids initiaux à zéro.
 - Tout est reproductible grâce aux graines (seed), sur le même environnement.
+
+**Brancher un vrai jeu de données** : un seul fichier à modifier, `fedtrace/federation.py`. Mettre les noms des colonnes dans `FEATURES` et remplacer le contenu de `dataset()`, qui doit rendre une ligne par patient (nombres standardisés entre −10 et 10, sans valeur manquante) et une étiquette 0 ou 1. Exemple pour un CSV dont la dernière colonne est le diagnostic, essayé avec 569 lignes et 30 colonnes sur les trois modèles :
+
+```python
+def dataset(c):
+    table = np.loadtxt('data.csv', delimiter=',', skiprows=1)
+    x, y = table[:, :-1], table[:, -1]
+    return ((x - x.mean(0)) / x.std(0)).astype('float32'), y.astype('float32')
+```
+
+Ne pas mettre de vraies données de patients dans Git.
+
+**Les trois modèles au choix** (`--model`, ou le menu de la console)
+
+| Modèle | Idée simple | Explication utilisée |
+|---|---|---|
+| **Réseau de neurones** (`mlp`, par défaut) | Deux couches cachées de 32 et 16 neurones | Gradients intégrés |
+| **XGBoost** (`xgboost`) | Une suite de petits arbres de décision, chacun corrige les précédents | TreeSHAP |
+| **Régression logistique** (`logistic`) | Une somme pondérée ; sert de point de comparaison | Gradients intégrés |
+
+Qualité mesurée sur les cas du serveur (10 graines, 3 rounds) :
+
+| Modèle | AUC | Malades détectés (sensibilité) | Sains reconnus (spécificité) |
+|---|---|---|---|
+| Réseau de neurones | 0,93 | 87 % | 81 % |
+| XGBoost | 0,91 | 87 % | 79 % |
+| Régression logistique | 0,84 | 81 % | 75 % |
+
+L'AUC vaut 0,5 pour un tirage au sort et 1 pour un modèle parfait. Ces chiffres viennent d'une règle artificielle : ils ne disent rien sur de vrais patients.
 
 ## 7. Empreintes et signatures
 
@@ -113,28 +148,34 @@ Limite : une signature prouve qu'**une clé** a signé, pas qu'un vrai hôpital 
 ## 8. L'agrégation et l'attaque par empoisonnement
 
 Deux méthodes :
-- **FedAvg** : moyenne des deltas, pondérée par le nombre d'échantillons déclaré.
-- **Robuste** : on calcule la médiane des deltas, puis la distance de chacun à cette médiane. Un delta **plus de 3 fois** plus loin que la distance médiane est rejeté. On fait FedAvg sur le reste.
+- **FedAvg** : moyenne des mises à jour, pondérée par le nombre d'échantillons déclaré.
+- **Robuste** : on calcule la médiane des mises à jour, puis la distance de chacune à cette médiane. Une mise à jour **plus de 3 fois** plus loin que la distance médiane est rejetée. On fait FedAvg sur le reste.
 
-L'attaque de démonstration multiplie le delta de la clinique 3 par **−30**. Avec les **mêmes deltas** :
-- la méthode robuste **rejette** la clinique 3 ;
-- FedAvg **l'intègre**.
+Des arbres n'ont pas de poids à comparer : pour XGBoost, on compare leurs prédictions sur les cas de validation du serveur.
+
+L'attaque de démonstration multiplie la mise à jour de la clinique 3 par **−30**. Avec les **mêmes mises à jour** :
+- la méthode robuste **rejette** la clinique 3 et garde une AUC de **0,90** ;
+- FedAvg **l'intègre** et tombe à **0,20**, pire qu'un tirage au sort.
 
 Les deux modèles sont enregistrés, avec la raison du rejet. Ce filtre ne protège pas contre une attaque discrète, des cliniques complices ou des volumes mentis.
 
-## 9. Le registre : deux modes
+## 9. Le registre : une vraie blockchain, et un simulateur pour les tests
 
-Choix argumenté : [docs/ADR-001-registre.md](docs/ADR-001-registre.md).
-
-| | Registre local (par défaut) | EVM (Ganache) |
+| | Besu (par défaut) | Simulateur (`FEDTRACE_LEDGER=local`) |
 |---|---|---|
-| Nature | **Simulateur** dans SQLite, chaque entrée liée au hash de la précédente | **Vraies transactions** sur un nœud blockchain de développement |
-| Usage | Rapide, tests et démo | Prouver que ça marche sur une vraie blockchain |
-| Limite | L'administrateur peut tout réécrire | Un seul nœud : aucun consensus distribué |
+| Nature | **Blockchain** Hyperledger Besu, 4 validateurs, consensus QBFT, contrat Solidity | Fichier SQLite, chaque entrée liée au hash de la précédente |
+| Usage | Démo, scénarios, mesures | Tests rapides, sans Docker |
+| Vitesse | 1 seconde par preuve | Quelques millisecondes |
+| Limite | Les 4 validateurs tournent sur la même machine | L'administrateur peut tout réécrire |
+
+Ce que la blockchain apporte vraiment, vérifié en arrêtant des conteneurs (scénario F) :
+- **1 validateur en panne** : rien ne s'arrête, le client passe au suivant.
+- **2 validateurs en panne** : plus de majorité, donc plus de bloc. Les preuves attendent et les prédictions sont **refusées**, plutôt que certifiées sur un état périmé.
+- **Au retour** : tout reprend en 41 secondes environ, sans perte ni doublon.
 
 Le contrat Solidity vérifie : signatures, rôles, parents, rounds, références, doublons. La **passerelle** (le serveur Python) vérifie en plus que le JSON correspond aux champs envoyés au contrat → il faut lui faire confiance.
 
-Prochaine étape possible : un consortium **Besu QBFT** à 4 validateurs. Ce n'est **pas** réalisé, seulement décrit dans [docs/BESU.md](docs/BESU.md).
+Fonctionnement détaillé et limites : [docs/BESU.md](docs/BESU.md).
 
 ## 10. L'outbox : survivre aux pannes
 
@@ -155,11 +196,11 @@ Avant **chaque** inférence :
 3. vérifier qu'un modèle confirmé a exactement cette empreinte ;
 4. sinon refuser : `uncertified_model`, ou HTTP 503 `ledger_unavailable` si le registre est en panne.
 
-L'**explication** détaille le calcul : chaque `valeur × coefficient`, le biais, le logit total. C'est le calcul réel, **pas** une explication médicale ou causale. On hache les **octets exacts** du fichier : même un espace ajouté est détecté. Téléchargement : `/api/decisions/{id}/explanation`.
+L'**explication** donne une valeur de départ, puis la part de chaque variable : combien elle a poussé le résultat vers le haut ou vers le bas. Le tout additionné redonne le score du modèle. C'est le calcul réel, **pas** une explication médicale ou causale. On hache les **octets exacts** du fichier : même un espace ajouté est détecté. Téléchargement : `/api/decisions/{id}/explanation`.
 
 Les cas reçoivent un identifiant aléatoire (UUID4). Aucune donnée, aucun poids, aucune explication n'est écrit dans le registre — seulement des empreintes et références.
 
-## 12. Les cinq scénarios de démonstration
+## 12. Les six scénarios de démonstration
 
 Commande : `python -m scripts.scenarios` (ou `--scenario A`).
 
@@ -168,90 +209,83 @@ Commande : `python -m scripts.scenarios` (ou `--scenario A`).
 | **A** | Parcours normal | Provenance complète jusqu'au modèle initial |
 | **B** | On modifie les octets d'une explication | Vérification refusée |
 | **C** | On remplace les poids du modèle | Inférence refusée |
-| **D** | Mêmes deltas empoisonnés, robuste vs FedAvg | Robuste rejette la clinique 3, FedAvg l'accepte |
-| **E** | Panne du registre après l'entraînement | 3 contributions en attente, nouveau processus, reprise sans doublon |
+| **D** | Mêmes mises à jour empoisonnées, robuste vs FedAvg | Robuste rejette la clinique 3, FedAvg l'accepte |
+| **E** | Le serveur perd l'accès au registre après l'entraînement | 3 contributions en attente, nouveau processus, reprise sans doublon |
+| **F** | On arrête 1 puis 2 validateurs (Besu seulement) | Continuité, puis blocage propre, puis reprise |
 
-Ils tournent sur les deux registres :
-- local : `python -m scripts.scenarios` → `reports/scenarios.json`
-- blockchain EVM : `FEDTRACE_LEDGER=evm python -m scripts.scenarios` → `reports/scenarios-evm.json`, avec l'identifiant de transaction, le bloc et le gaz de chaque preuve. Pour E, la panne est une vraie coupure RPC. Script oral de 5 minutes : [docs/DEMONSTRATION.md](docs/DEMONSTRATION.md).
+- Sur Besu (2 minutes environ) : `reports/scenarios-evm.json`, avec l'identifiant de transaction, le bloc et le gaz de chaque preuve.
+- Sur le simulateur (A à E, 10 secondes environ) : `FEDTRACE_LEDGER=local python -m scripts.scenarios` → `reports/scenarios.json`.
+
+Script oral de 6 minutes : [docs/DEMONSTRATION.md](docs/DEMONSTRATION.md).
 
 ## 13. Lancer le projet
 
-**Windows, tout-en-un :**
-```powershell
-.\demo.ps1
-```
-Puis ouvrir http://127.0.0.1:8000 et coller le jeton affiché pour pouvoir lancer des actions (la lecture ne demande pas de jeton).
+Il faut Docker, Python, Node et environ 2,5 Go de mémoire libre. Sous Linux :
 
-**Manuellement (Linux : remplacer `.venv\Scripts\python` par `.venv/bin/python`) :**
-```powershell
+```bash
 python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-cd frontend; npm ci; npm run build; cd ..
-.\.venv\Scripts\python -m fedtrace.cli demo --rounds 3 --clinics 3 --epochs 6 --seed 42
-$env:FEDTRACE_DEMO='1'
-.\.venv\Scripts\python -m fedtrace.cli serve
+.venv/bin/python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+npm --prefix contracts ci && npm --prefix contracts run compile
+npm --prefix frontend ci && npm --prefix frontend run build
+.venv/bin/python -m scripts.network          # la blockchain
+.venv/bin/python -m fedtrace.cli demo        # une expérience complète
+.venv/bin/python -m fedtrace.cli serve       # la console
 ```
 
-Autres commandes : `token`, `status`, `resume`, et `demo --strategy robust --poison`.
+Puis ouvrir http://127.0.0.1:8000 et coller le jeton affiché par `demo` pour pouvoir lancer des actions (la lecture ne demande pas de jeton). Sous Windows : `.\demo.ps1` (non réexécuté depuis l'ajout de Besu).
 
-**Mode blockchain EVM :**
-```powershell
-# Terminal 1
-cd contracts; npm ci; npm run compile; npm run chain
-# Terminal 2
-.\.venv\Scripts\python -m scripts.deploy
-.\.venv\Scripts\python -m scripts.validate_evm
-$env:FEDTRACE_LEDGER='evm'
-.\.venv\Scripts\python -m fedtrace.cli demo --home runtime/evm-demo --rounds 2
-```
-Retour au simulateur : `$env:FEDTRACE_LEDGER='local'`.
+- Arrêter la blockchain sans la perdre : `docker compose -f network/compose.yml stop`. La relancer : `python -m scripts.network`.
+- Autres commandes : `token`, `status`, `resume`, `demo --model xgboost`, `demo --strategy robust --poison`. Utiliser un nouveau `--home` pour chaque expérience.
 
-**Tests :** `pytest -q`, `npm test` (contracts et frontend), `npx playwright test`.
+**Tests :**
+
+| Commande | Ce qu'elle vérifie | Docker |
+|---|---|---|
+| `pytest -q` | Le code Python, sur le simulateur | non |
+| `npm --prefix contracts test` | Le contrat, sur Besu | oui |
+| `python -m scripts.scenarios` | Les six scénarios, sur Besu | oui |
+| `npm --prefix frontend test` puis `npx playwright test` | La console, dans un vrai navigateur | oui |
 
 ## 14. Les mesures (benchmarks)
 
 Protocole : [docs/BENCHMARKS.md](docs/BENCHMARKS.md). Commande : `python -m scripts.benchmark --repeats 3 --dimensions 6 600`.
 
-On compare 3 modes avec **exactement les mêmes deltas** :
+On compare 3 modes avec **exactement les mêmes mises à jour** :
 1. **Fédération seule** : aucune preuve.
 2. **Modèle seul** : on ancre seulement le modèle final.
 3. **Complet** : contributions + modèle + certification.
 
-Mesures du 6 décembre 2026, sur les deux registres :
+Durée d'un round, mesurée le 23 décembre 2026 avec le réseau de neurones :
 
-| Poids | Mode | Local : durée (s) | EVM : durée (s) | EVM : gaz/round |
+| Taille du modèle | Mode | Besu (s) | Simulateur (s) | Gaz/round sur Besu |
 |---|---|---|---|---|
-| 6 | Fédération seule | 14,801 | 14,168 | 0 |
-| 6 | Complet | 14,907 | 15,502 | 3,71 M |
-| 600 | Fédération seule | 14,112 | 14,167 | 0 |
-| 600 | Complet | 14,300 | 14,948 | 3,72 M |
+| 3 ko | Fédération seule | 1,99 | 2,02 | 0 |
+| 3 ko | Complet | 5,96 | 2,07 | 3,95 M |
+| 79 ko | Fédération seule | 2,06 | 2,15 | 0 |
+| 79 ko | Complet | 6,00 | 2,22 | 3,96 M |
 
 À retenir :
-- Surcoût du mode complet : **0,7–1,3 %** en local, **5–9 %** sur la blockchain EVM (chaque preuve y est une vraie transaction).
-- Le gaz par round ne change que de 0,4 % quand le modèle passe de 6 à 600 poids : le volume écrit sur la chaîne est **quasi constant**.
-- Le temps est surtout pris par le démarrage de PyTorch, pas par les preuves.
-- Ganache est un seul nœud qui mine instantanément : un vrai réseau distribué serait plus lent.
-- Sur chaque registre : 30/30 falsifications détectées, 0/30 faux refus, 6/6 refus en cas de panne — sur ces cas précis seulement, ce n'est pas une garantie générale.
+- Certifier un round sur la blockchain coûte **4 secondes**, une par preuve, car la chaîne produit un bloc par seconde. C'est beaucoup face à un entraînement de 2 secondes, presque rien face à un entraînement d'une heure.
+- Un modèle 26 fois plus gros ne coûte que **0,4 % de gaz en plus** : on écrit des empreintes, pas le modèle.
+- Sur chaque registre : 30/30 falsifications détectées, 0/30 faux refus, 6/6 refus en cas de panne, sur ces cas précis seulement ; ce n'est pas une garantie générale.
 
-Fichiers : `benchmarks/` (local) et `benchmarks/evm/` (blockchain) : `raw.csv`, `raw.json`, `summary.json`, `comparison.png`.
+Fichiers : `benchmarks/evm/` (Besu) et `benchmarks/` (simulateur) : `raw.csv`, `raw.json`, `summary.json`, `comparison.png`.
 
-## 15. Ce qui a été vérifié
+## 15. Décisions clés
 
-D'après [reports/VALIDATION.md](reports/VALIDATION.md) (28 octobre 2026 sous Windows, complété le 6 décembre 2026 sous Linux) :
+| Décision | Raison |
+|---|---|
+| **Besu avec consensus QBFT**, à la place de Ganache | Ganache est un seul nœud qui simule une chaîne : aucun vote, aucune panne à montrer. Besu exécute le même contrat Solidity ([ADR](docs/ADR-001-registre.md)) |
+| **4 validateurs** | Le minimum pour qu'une panne n'arrête rien |
+| **Chaîne privée, gaz gratuit** | Pas de frais, et des métadonnées invisibles du public |
+| **Le simulateur reste, pour les tests** | La suite de tests tourne partout, sans Docker |
+| **Rien de lourd sur la chaîne** | Seulement des empreintes, signatures et métadonnées ; modèles et explications restent privés |
+| **Refuser plutôt que deviner** | Si la chaîne ne répond pas ou n'avance plus, aucune prédiction n'est rendue |
+| **Trois familles de modèles** | Les plus courantes sur des données médicales en tableau, avec une référence simple pour juger les autres |
+| **Une explication par famille** | Chaque méthode suit le vrai calcul du modèle, et reste vérifiable octet par octet |
+| **Une seule fonction lit les données** | Un jeu réel se branche dans un seul fichier |
 
-- ✅ 26 tests backend réussis (dont le test de la cohorte unique)
-- ✅ Scénarios A à E réussis, sur le registre local **et** sur la blockchain EVM
-- ✅ Contrat compilé et testé
-- ✅ 10 preuves EVM réelles confirmées (1 racine, 6 contributions, 2 modèles, 1 décision)
-- ✅ Frontend : build, test unitaire et test navigateur (desktop et mobile)
-- ✅ Téléchargement de l'explication identique à l'empreinte ancrée
-- ✅ Panne du registre → 503 `ledger_unavailable`
-- ✅ Frontend : 0 vulnérabilité npm
-- ⚠️ Outils du contrat (Ganache/solc) : 36 alertes npm, acceptables seulement en local
-- ❌ Non testé : consortium distribué, blockchain publique, réseau hospitalier, données réelles
-
-La correspondance complète exigence → code → test est dans [docs/EXIGENCES.md](docs/EXIGENCES.md).
+Ce qui a été vérifié, avec les commandes et les résultats : [reports/VALIDATION.md](reports/VALIDATION.md). La correspondance exigence → code → test : [docs/EXIGENCES.md](docs/EXIGENCES.md).
 
 ## 16. Ce que FedTrace garantit… et ce qu'il ne garantit pas
 
@@ -264,10 +298,10 @@ La correspondance complète exigence → code → test est dans [docs/EXIGENCES.
 
 **Non garanti :**
 - la **qualité médicale** du modèle (un modèle certifié peut être mauvais) ;
-- la **confidentialité** : le hachage ne chiffre rien, et les deltas peuvent révéler des informations ;
+- la **confidentialité** : le hachage ne chiffre rien, et les mises à jour peuvent révéler des informations ;
 - la **vérité des volumes** déclarés par les cliniques ;
-- une **vraie séparation** des cliniques : elles tournent sur la même machine, avec des clés gérées par le même administrateur ;
-- un **consensus distribué** : un seul nœud blockchain ;
+- une **vraie séparation** des organisations : le consensus est réel, mais cliniques et validateurs tournent sur la même machine, avec des clés gérées par le même administrateur ;
+- la résistance à un **validateur malveillant** : seules des pannes par arrêt ont été testées ;
 - pas de confidentialité différentielle, d'agrégation sécurisée, de PKI hospitalière, ni de révocation de clés.
 
 ## 17. Pour aller plus loin
@@ -281,7 +315,7 @@ La correspondance complète exigence → code → test est dans [docs/EXIGENCES.
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Schémas d'architecture et de séquence |
 | [docs/CANONICALISATION.md](docs/CANONICALISATION.md) | Format des empreintes et signatures |
 | [docs/ADR-001-registre.md](docs/ADR-001-registre.md) | Pourquoi ce choix de registre |
-| [docs/BESU.md](docs/BESU.md) | Passage à un consortium Besu |
+| [docs/BESU.md](docs/BESU.md) | Le réseau Besu : démarrage, pannes, limites |
 | [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Protocole de mesure |
 | [docs/EXIGENCES.md](docs/EXIGENCES.md) | Matrice de traçabilité |
 | [docs/DEMONSTRATION.md](docs/DEMONSTRATION.md) | Script oral |
